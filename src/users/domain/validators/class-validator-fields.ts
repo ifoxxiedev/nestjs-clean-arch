@@ -14,7 +14,10 @@ export abstract class ClassValidatorFields<T extends Record<string, any>>
   validate(data: T): boolean {
     const errors = validateSync(data)
 
-    if (!errors.length) return true
+    if (!errors.length) {
+      this.validatedData = data
+      return true
+    }
 
     this.errors = {}
     for (const error of errors) {
