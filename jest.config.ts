@@ -13,6 +13,7 @@ export default {
     '^.+.(t|j)sx?$': 'ts-jest',
   },
   moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/src/$1',
     '^@src/(.*)$': '<rootDir>/src/$1',
   },
   coverageThreshold: {

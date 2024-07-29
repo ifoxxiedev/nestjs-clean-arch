@@ -1,20 +1,35 @@
+import {
+  AbstractEntity,
+  AbstractEntityProps,
+} from '@/shared/domain/entities/entity'
 import { v4 as uuid } from 'uuid'
 
-export type UserProps = {
-  id?: string
+export type UserProps = AbstractEntityProps & {
   name: string
   email: string
   password: string
   createdAt?: Date
 }
 
-export class UserEntity {
-  constructor(public readonly props: UserProps) {
-    this.props.id = this.props.id ?? uuid({ random: [...new Uint8Array(16)] })
+export class UserEntity extends AbstractEntity<UserProps> {
+  constructor(props: UserProps) {
+    super(props)
     this.props.createdAt = this.props.createdAt ?? new Date()
   }
 
-  getId() {
-    return this.props.id
+  get name() {
+    return this.props.name
+  }
+
+  get email() {
+    return this.props.email
+  }
+
+  get password() {
+    return this.props.password
+  }
+
+  get createdAt() {
+    return this.props.createdAt
   }
 }
