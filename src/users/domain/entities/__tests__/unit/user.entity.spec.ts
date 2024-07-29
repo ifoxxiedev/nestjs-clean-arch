@@ -38,4 +38,18 @@ describe('UserEntity unit tests', () => {
     expect(entity.createdAt).toBeDefined()
     expect(entity.createdAt).toBeInstanceOf(Date)
   })
+
+  it('should updaye user name', () => {
+    const expectedName = 'new name'
+    entity.updateName(expectedName)
+
+    expect(entity.name).toBe(expectedName)
+  })
+
+  it('should updaye user passwprd', () => {
+    const expectedPassword = 'new password'
+    entity.updatePassword(expectedPassword)
+
+    expect(entity.password).toBe(expectedPassword)
+  })
 })
