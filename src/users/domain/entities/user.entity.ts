@@ -2,7 +2,7 @@ import {
   AbstractEntity,
   AbstractEntityProps,
 } from '@/shared/domain/entities/entity'
-import { v4 as uuid } from 'uuid'
+import { UserRules, UserValidatorFactory } from '../validators/user.validator'
 
 export type UserProps = AbstractEntityProps & {
   name: string
@@ -14,14 +14,17 @@ export type UserProps = AbstractEntityProps & {
 export class UserEntity extends AbstractEntity<UserProps> {
   constructor(props: UserProps) {
     super(props)
+    UserEntity.validate(props)
     this.props.createdAt = this.props.createdAt ?? new Date()
   }
 
   updateName(value: string): void {
+    UserEntity.validate({ ...this.props, name: value })
     this.name = value
   }
 
   updatePassword(value: string): void {
+    UserEntity.validate({ ...this.props, password: value })
     this.password = value
   }
 
@@ -47,5 +50,10 @@ export class UserEntity extends AbstractEntity<UserProps> {
 
   get createdAt() {
     return this.props.createdAt
+  }
+
+  static validate(props: UserProps) {
+    const validator = UserValidatorFactory.create()
+    return validator.validate(new UserRules(props))
   }
 }
