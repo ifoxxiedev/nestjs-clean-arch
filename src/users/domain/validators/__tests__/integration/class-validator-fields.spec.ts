@@ -41,7 +41,19 @@ describe('ClassValidatorFields integration tests', () => {
     const sut = new StubClassValidatorFields()
 
     const result = sut.validate(stubRules)
+
     expect(result).toBeFalsy()
     expect(sut.errors).toStrictEqual(expectedErrors)
+  })
+
+  it('should validate data without errors', () => {
+    const stubRules = new StubRules('Name', 10)
+    const sut = new StubClassValidatorFields()
+
+    const result = sut.validate(stubRules)
+
+    expect(result).toBeTruthy()
+    expect(sut.errors).toStrictEqual(null)
+    expect(sut.validatedData).toStrictEqual(stubRules)
   })
 })
