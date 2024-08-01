@@ -9,8 +9,9 @@ export default {
   coverageProvider: 'v8',
   coverageReporters: ['json', 'text', 'lcov', 'clover'],
   testMatch: ['**/__tests__/**/*.[jt]s?(x)', '**/?(*.)+(spec|test).[tj]s?(x)'],
+
   transform: {
-    '^.+.(t|j)sx?$': 'ts-jest',
+    '^.+.(t|j)sx?$': ['@swc/jest'],
   },
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
