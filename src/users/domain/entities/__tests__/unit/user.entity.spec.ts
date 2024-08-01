@@ -7,12 +7,14 @@ describe('UserEntity unit tests', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
+    UserEntity.validate = jest.fn()
     props = UserDataBuilder()
     entity = new UserEntity(props)
   })
 
-  it('should create a new user entity', () => {
+  it('should create a new user entity and validate', () => {
     expect(entity).toBeInstanceOf(UserEntity)
+    expect(UserEntity.validate).toHaveBeenCalledTimes(1)
   })
 
   it('should create a new user entity and return an id', () => {
@@ -44,6 +46,7 @@ describe('UserEntity unit tests', () => {
     entity.updateName(expectedName)
 
     expect(entity.name).toBe(expectedName)
+    expect(UserEntity.validate).toHaveBeenCalledTimes(2)
   })
 
   it('should updaye user passwprd', () => {
@@ -51,5 +54,6 @@ describe('UserEntity unit tests', () => {
     entity.updatePassword(expectedPassword)
 
     expect(entity.password).toBe(expectedPassword)
+    expect(UserEntity.validate).toHaveBeenCalledTimes(2)
   })
 })

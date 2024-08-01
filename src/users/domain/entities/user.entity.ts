@@ -3,6 +3,7 @@ import {
   AbstractEntityProps,
 } from '@/shared/domain/entities/entity'
 import { UserRules, UserValidatorFactory } from '../validators/user.validator'
+import { EntityValidationError } from '@/shared/domain/errors/validation-error'
 
 export type UserProps = AbstractEntityProps & {
   name: string
@@ -54,6 +55,9 @@ export class UserEntity extends AbstractEntity<UserProps> {
 
   static validate(props: UserProps) {
     const validator = UserValidatorFactory.create()
-    return validator.validate(new UserRules(props))
+
+    if (!validator.validate(new UserRules(props))) {
+      throw new EntityValidationError(validator.errors)
+    }
   }
 }
