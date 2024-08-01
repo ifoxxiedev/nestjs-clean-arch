@@ -5,7 +5,7 @@ export default {
 
   collectCoverageFrom: ['<rootDir>/src/**/*.ts'],
   coverageDirectory: 'coverage',
-  coveragePathIgnorePatterns: ['/node_modules/'],
+  coveragePathIgnorePatterns: ['/node_modules/', '/*.interface.ts/'],
   coverageProvider: 'v8',
   coverageReporters: ['json', 'text', 'lcov', 'clover'],
 

@@ -1,4 +1,3 @@
-import { de } from '@faker-js/faker'
 import { UserEntity, UserProps } from '../../user.entity'
 import { UserDataBuilder } from '@/users/domain/testing/helpers/user-data-builder'
 import { EntityValidationError } from '@/shared/domain/errors/validation-error'
@@ -56,8 +55,57 @@ describe('UserEntity integration tests', () => {
     })
 
     it('should create a user entity with valid data', () => {
+      expect.assertions(1)
       const props: UserProps = { ...UserDataBuilder() }
       expect(() => new UserEntity(props)).not.toThrow(EntityValidationError)
+    })
+  })
+
+  describe('Update user name method', () => {
+    it('should throw error when update a user entity with invalid name', () => {
+      const props: UserProps = { ...UserDataBuilder() }
+      const user = new UserEntity(props)
+
+      expect(() => user.updateName(null)).toThrow(EntityValidationError)
+      expect(() => user.updateName('')).toThrow(EntityValidationError)
+      expect(() => user.updateName(1 as any)).toThrow(EntityValidationError)
+
+      expect(() => user.updateName('a'.repeat(256))).toThrow(
+        EntityValidationError,
+      )
+    })
+
+    it('should update a user entity with valid name', () => {
+      const props: UserProps = { ...UserDataBuilder() }
+      const user = new UserEntity(props)
+
+      expect(() => user.updateName('newName')).not.toThrow(
+        EntityValidationError,
+      )
+    })
+  })
+
+  describe('Update user password method', () => {
+    it('should throw error when update a user entity with invalid password', () => {
+      expect.assertions(4)
+      const props: UserProps = { ...UserDataBuilder() }
+      const user = new UserEntity(props)
+
+      expect(() => user.updatePassword(null)).toThrow(EntityValidationError)
+      expect(() => user.updatePassword('')).toThrow(EntityValidationError)
+      expect(() => user.updatePassword(1 as any)).toThrow(EntityValidationError)
+      expect(() => user.updatePassword('a'.repeat(101))).toThrow(
+        EntityValidationError,
+      )
+    })
+
+    it('should update a user entity with valid password', () => {
+      const props: UserProps = { ...UserDataBuilder() }
+      const user = new UserEntity(props)
+
+      expect(() => user.updatePassword('newPassword')).not.toThrow(
+        EntityValidationError,
+      )
     })
   })
 })
