@@ -35,14 +35,14 @@ export class UserRules {
   }
 }
 
-export class UserValidator extends ClassValidatorFields<UserRules> {
-  validate(data: UserRules): boolean {
-    return super.validate(data)
+export class UserValidator extends ClassValidatorFields<UserProps> {
+  validate(data: UserProps): boolean {
+    return super.validate(new UserRules(data))
   }
 }
 
 export class UserValidatorFactory {
-  static create(): ClassValidatorFields<UserRules> {
+  static create(): ClassValidatorFields<UserProps> {
     return new UserValidator()
   }
 }

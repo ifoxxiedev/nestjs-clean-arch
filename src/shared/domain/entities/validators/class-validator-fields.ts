@@ -5,13 +5,13 @@ import {
 
 import { validateSync } from 'class-validator'
 
-export abstract class ClassValidatorFields<T extends Record<string, any>>
+export abstract class ClassValidatorFields<T>
   implements ValidatorFieldsInterface<T>
 {
   errors: FieldsError = null
   validatedData: T = null
 
-  validate(data: T): boolean {
+  validate(data: any): boolean {
     const errors = validateSync(data)
 
     if (!errors.length) {

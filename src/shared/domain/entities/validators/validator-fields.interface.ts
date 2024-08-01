@@ -5,5 +5,5 @@ export type FieldsError = {
 export interface ValidatorFieldsInterface<T extends Record<string, any>> {
   errors: FieldsError
   validatedData: T
-  validate(data: T): boolean
+  validate(data: any): boolean
 }
