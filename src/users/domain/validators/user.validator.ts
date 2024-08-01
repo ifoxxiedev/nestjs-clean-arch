@@ -17,6 +17,7 @@ export class UserRules {
 
   @MaxLength(255)
   @IsNotEmpty()
+  @IsString()
   @IsEmail()
   email: number
 

@@ -11,7 +11,7 @@ import { join } from 'node:path'
 export class EnvConfigModule extends ConfigModule {
   static forRoot(options: ConfigModuleOptions = {}): DynamicModule {
     const env = process.env.NODE_ENV || 'development'
-
+    console.log('ENV', env)
     return ConfigModule.forRoot({
       ...options,
       envFilePath: [join(__dirname, '../../../../', `.env.${env}`)],
