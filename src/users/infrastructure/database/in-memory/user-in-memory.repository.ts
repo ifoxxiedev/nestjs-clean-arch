@@ -1,5 +1,7 @@
+import { ConflictError } from '@/shared/domain/errors/conflict-error'
 import { NotFoundError } from '@/shared/domain/errors/not-found-error'
 import { InMemorySearchableRepository } from '@/shared/domain/repositories/in-memory-searchable.repository'
+import { SearchParams } from '@/shared/domain/repositories/searchable-repository-contracts'
 import { UserEntity } from '@/users/domain/entities/user.entity'
 import { UserRepository } from '@/users/domain/repositories/user-repository.interface'
 
@@ -18,12 +20,7 @@ export class InMemoryUserRepository
     }
 
     return items.filter(item => {
-      const value = item.props[filter]
-      if (!value) {
-        return true
-      }
-
-      return value.toLowerCase().includes(filter.toLowerCase())
+      return item.props.name.toLowerCase().includes(filter.toLowerCase())
     })
   }
 
@@ -39,7 +36,19 @@ export class InMemoryUserRepository
   async emailExists(email: string): Promise<void> {
     const found = this.items.find(entity => entity.email === email)
     if (found) {
-      throw new NotFoundError('Email address already in use')
+      throw new ConflictError('Email address already in use')
     }
+  }
+
+  protected async applySort(
+    items: UserEntity[],
+    sort: SearchParams['sort'],
+    sortDir: SearchParams['sortDir'],
+  ): Promise<UserEntity[]> {
+    if (!sort) {
+      return super.applySort(items, 'createdAt', 'desc')
+    }
+
+    return super.applySort(items, sort, sortDir)
   }
 }
