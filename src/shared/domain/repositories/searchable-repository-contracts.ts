@@ -11,6 +11,51 @@ export type SearchProps<Filter = string> = {
   filter?: Filter
 }
 
+export type SearchResultProps<E extends AbstractEntity, Filter = string> = {
+  items: E[]
+  total: number
+  currentPage: number
+  sort?: string | null
+  sortDir?: SortDirection | null
+  perPage?: number | null
+  filter: Filter | null
+}
+
+export class SearchResult<E extends AbstractEntity, Filter = string> {
+  readonly items: E[]
+  readonly total: number
+  readonly currentPage: number
+  readonly lastPage?: number
+  readonly sort?: string | null
+  readonly sortDir?: SortDirection | null
+  readonly perPage?: number | null
+  readonly filter: Filter | null
+
+  constructor(props: SearchResultProps<E, Filter>) {
+    this.items = props.items
+    this.currentPage = props.currentPage
+    this.perPage = props.perPage
+    this.total = props.total
+    this.lastPage = Math.ceil(this.total / (this.perPage || 1))
+    this.sort = props.sort ?? null
+    this.sortDir = props.sortDir ?? null
+    this.filter = props.filter ?? null
+  }
+
+  toJSON(forceEntity = false) {
+    return {
+      items: forceEntity ? this.items.map(item => item.toJSON()) : this.items,
+      total: this.total,
+      currentPage: this.currentPage,
+      sort: this.sort,
+      sortDir: this.sortDir,
+      perPage: this.perPage,
+      lastPage: this.lastPage,
+      filter: this.filter,
+    }
+  }
+}
+
 export class SearchParams {
   protected _page?: number = 1
   protected _perPage?: number = 15
@@ -92,7 +137,11 @@ export class SearchParams {
   }
 }
 
-export interface SearchableRepositoryInterface<T extends AbstractEntity, I, O>
-  extends RepositoryInterface<T> {
+export interface SearchableRepositoryInterface<
+  T extends AbstractEntity,
+  Filter = string,
+  I = SearchParams,
+  O = SearchResult<T, Filter>,
+> extends RepositoryInterface<T> {
   search: (query: I) => Promise<O>
 }

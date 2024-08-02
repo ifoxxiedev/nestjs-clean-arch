@@ -1,29 +1,27 @@
 import { AbstractEntity } from '@/shared/domain/entities/entity'
-import { RepositoryInterface } from './repository-contracts'
-import { NotFoundError } from '../errors/not-found-error'
+
 import { InMemoryRepository } from './in-memory.repository'
-import { SearchableRepositoryInterface } from './searchable-repository-contracts'
-
-export type PaginatedSearchOutput<T> = {
-  data: T[]
-}
-
-export type PaginatedSearchInput = {
-  page: number
-  limit: number
-}
+import {
+  SearchableRepositoryInterface,
+  SearchParams,
+  SearchResult,
+} from './searchable-repository-contracts'
 
 export abstract class InMemorySearchableRepository<T extends AbstractEntity>
   extends InMemoryRepository<T>
-  implements
-    SearchableRepositoryInterface<
-      T,
-      PaginatedSearchInput,
-      PaginatedSearchOutput<T>
-    >
+  implements SearchableRepositoryInterface<T, string>
 {
-  async search(query: PaginatedSearchInput): Promise<PaginatedSearchOutput<T>> {
+  async search(query: SearchParams): Promise<SearchResult<T, string>> {
     const data = this.items
-    return { data }
+
+    return new SearchResult({
+      items: data,
+      currentPage: query.page,
+      total: data.length,
+      perPage: query.perPage,
+      filter: query.filter,
+      sort: query.sort,
+      sortDir: query.sortDir,
+    })
   }
 }

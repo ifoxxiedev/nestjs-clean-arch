@@ -1,5 +1,7 @@
-import { de } from '@faker-js/faker'
-import { SearchParams } from '../../searchable-repository-contracts'
+import {
+  SearchParams,
+  SearchResult,
+} from '../../searchable-repository-contracts'
 
 describe('SearchableRepository unit tests', () => {
   describe('SearchParams tests', () => {
@@ -97,24 +99,106 @@ describe('SearchableRepository unit tests', () => {
         expect(searchParams.sortDir).toBe(param.expected)
       })
     })
+
+    it('filter', () => {
+      const params = [
+        { filter: null, expected: null },
+        { filter: undefined, expected: null },
+        { filter: '', expected: null },
+        { filter: 'param', expected: 'param' },
+        { filter: [], expected: '' },
+        { filter: {}, expected: '[object Object]' },
+      ]
+
+      params.forEach(param => {
+        const searchParams = new SearchParams({
+          filter: param.filter as any,
+        })
+
+        expect(searchParams.filter).toBe(param.expected)
+      })
+    })
   })
 
-  it('filter', () => {
-    const params = [
-      { filter: null, expected: null },
-      { filter: undefined, expected: null },
-      { filter: '', expected: null },
-      { filter: 'param', expected: 'param' },
-      { filter: [], expected: '' },
-      { filter: {}, expected: '[object Object]' },
-    ]
+  describe('SearchResult Props', () => {
+    it('constructor props', () => {
+      const data = [
+        {
+          props: {
+            items: ['test1', 'test2', 'test3', 'teste4'] as any,
+            currentPage: 1,
+            total: 4,
+            perPage: 2,
+            sort: null,
+            sortDir: null,
+            filter: null,
+          },
+          result: {
+            lastPage: 2,
+          },
+        },
+        {
+          props: {
+            items: ['test1', 'test2', 'test3', 'teste4'] as any,
+            currentPage: 1,
+            total: 4,
+            perPage: 2,
+            sort: 'name',
+            sortDir: 'asc',
+            filter: 'test',
+          },
+          result: {
+            lastPage: 2,
+          },
+        },
+        {
+          props: {
+            items: ['test1', 'test2', 'test3', 'teste4'] as any,
+            currentPage: 1,
+            total: 4,
+            perPage: 4,
+            sort: 'name',
+            sortDir: 'asc',
+            filter: 'test',
+          },
+          result: {
+            lastPage: 1,
+          },
+        },
+        {
+          props: {
+            items: ['test1', 'test2', 'test3', 'teste4'] as any,
+            currentPage: 1,
+            total: 4,
+            perPage: 5,
+            sort: 'name',
+            sortDir: 'asc',
+            filter: 'test',
+          },
+          result: {
+            lastPage: 1,
+          },
+        },
+        {
+          props: {
+            items: ['test1', 'test2', 'test3', 'teste4'] as any,
+            currentPage: 1,
+            total: 54,
+            perPage: 10,
+            sort: 'name',
+            sortDir: 'asc',
+            filter: 'test',
+          },
+          result: {
+            lastPage: 6,
+          },
+        },
+      ]
 
-    params.forEach(param => {
-      const searchParams = new SearchParams({
-        filter: param.filter as any,
+      data.forEach(item => {
+        const sut = new SearchResult(item.props as any)
+        expect(sut.toJSON()).toStrictEqual({ ...item.props, ...item.result })
       })
-
-      expect(searchParams.filter).toBe(param.expected)
     })
   })
 })
