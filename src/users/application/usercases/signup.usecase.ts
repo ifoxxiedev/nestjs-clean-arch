@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { BadRequestError } from '../errors/bad-request-error'
 import { UserRepository } from '@/users/domain/repositories/user-repository.interface'
 import { UserEntity } from '@/users/domain/entities/user.entity'
+import { HashProvider } from '@/shared/application/providers/hash-provider'
 
 export namespace SignupUseCase {
   export type Input = {
@@ -20,6 +21,7 @@ export namespace SignupUseCase {
   export class UseCase {
     constructor(
       private readonly userRepository: UserRepository.RepositoryInterface,
+      private readonly hashProvider: HashProvider,
     ) {}
 
     async execute(input: Input): Promise<Output> {
@@ -29,7 +31,9 @@ export namespace SignupUseCase {
       }
 
       await this.userRepository.emailExists(email)
-      const entity = new UserEntity(input)
+      const hashPassword = await this.hashProvider.generateHash(password)
+
+      const entity = new UserEntity({ ...input, password: hashPassword })
       await this.userRepository.insert(entity)
 
       return entity.toJSON()
