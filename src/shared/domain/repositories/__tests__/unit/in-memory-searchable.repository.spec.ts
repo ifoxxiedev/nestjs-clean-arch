@@ -119,6 +119,17 @@ describe('InMemorySearchableRepository unit tests', () => {
       expect(spyOn).not.toHaveBeenCalled()
     })
 
+    it('should not ascending items when sort field is the same', async () => {
+      const items = [
+        new StubEntity({ name: 'a', price: 11 }),
+        new StubEntity({ name: 'a', price: 12 }),
+        new StubEntity({ name: 'a', price: 12 }),
+      ]
+
+      const result = await sut['applySort'](items, 'name', 'asc')
+      expect(result).toStrictEqual(items)
+    })
+
     it('should sort ascending items when sort field exists and included in sortableFields', async () => {
       const items = [
         new StubEntity({ name: 'b', price: 11 }),
