@@ -5,7 +5,7 @@ import { HashProvider } from '@/shared/application/providers/hash-provider'
 import { UserRepository } from '@/users/domain/repositories/user-repository.interface'
 import { UserDataBuilder } from '@/users/domain/testing/helpers/user-data-builder'
 import { UserEntity } from '@/users/domain/entities/user.entity'
-import { BadRequestError } from '@/users/application/errors/bad-request-error'
+import { BadRequestError } from '@/shared/application/errors/bad-request-error'
 import { ConflictError } from '@/shared/domain/errors/conflict-error'
 import { UseCaseInterface } from '@/shared/application/usecases/use-case'
 
