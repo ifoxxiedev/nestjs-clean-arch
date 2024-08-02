@@ -7,6 +7,24 @@ export class InMemoryUserRepository
   extends InMemorySearchableRepository<UserEntity>
   implements UserRepositoryInterface
 {
+  protected async applyFilter(
+    items: UserEntity[],
+    filter: string | null,
+  ): Promise<UserEntity[]> {
+    if (!filter) {
+      return items
+    }
+
+    return items.filter(item => {
+      const value = item.props[filter]
+      if (!value) {
+        return true
+      }
+
+      return value.toLowerCase().includes(filter.toLowerCase())
+    })
+  }
+
   async findByEmail(email: string): Promise<UserEntity> {
     const found = this.items.find(entity => entity.email === email)
     if (!found) {

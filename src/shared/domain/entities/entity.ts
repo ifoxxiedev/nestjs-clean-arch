@@ -7,7 +7,7 @@ export type AbstractEntityProps = {
 export abstract class AbstractEntity<
   T extends AbstractEntityProps = AbstractEntityProps,
 > {
-  constructor(protected readonly props: T) {
+  constructor(readonly props: T) {
     this.props.id = this.props.id ?? uuid()
   }
 

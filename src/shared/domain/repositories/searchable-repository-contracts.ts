@@ -143,5 +143,7 @@ export interface SearchableRepositoryInterface<
   I = SearchParams,
   O = SearchResult<T, Filter>,
 > extends RepositoryInterface<T> {
+  sortableFields: string[]
+
   search: (query: I) => Promise<O>
 }
