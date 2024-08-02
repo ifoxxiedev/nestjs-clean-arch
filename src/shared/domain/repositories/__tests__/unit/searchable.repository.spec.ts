@@ -1,0 +1,113 @@
+import { de } from '@faker-js/faker'
+import { SearchParams } from '../../searchable-repository-contracts'
+
+describe('SearchableRepository unit tests', () => {
+  describe('SearchParams tests', () => {
+    it('page prop', () => {
+      const searchParams = new SearchParams()
+      expect(searchParams.page).toBe(1)
+
+      const params = [
+        { page: null, expected: 1 },
+        { page: undefined, expected: 1 },
+        { page: '', expected: 1 },
+        { page: 'test', expected: 1 },
+        { page: 0, expected: 1 },
+        { page: -1, expected: 1 },
+        { page: 5.5, expected: 1 },
+        { page: false, expected: 1 },
+        { page: {}, expected: 1 },
+        { page: [], expected: 1 },
+        { page: 1, expected: 1 },
+        { page: 2, expected: 2 },
+      ]
+
+      params.forEach(param => {
+        const searchParams = new SearchParams({ page: param.page as any })
+        expect(searchParams.page).toBe(param.expected)
+      })
+    })
+
+    it('perPage prop', () => {
+      const params = [
+        { perPage: null, expected: 1 },
+        { perPage: undefined, expected: 1 },
+        { perPage: '', expected: 1 },
+        { perPage: 'test', expected: 1 },
+        { perPage: 0, expected: 1 },
+        { perPage: -1, expected: 1 },
+        { perPage: 5.5, expected: 1 },
+        { perPage: false, expected: 1 },
+        { perPage: true, expected: 15 },
+        { perPage: {}, expected: 1 },
+        { perPage: [], expected: 1 },
+        { perPage: 1, expected: 1 },
+        { perPage: 2, expected: 2 },
+      ]
+
+      params.forEach(param => {
+        const searchParams = new SearchParams({ perPage: param.perPage as any })
+        expect(searchParams.perPage).toBe(param.expected)
+      })
+    })
+
+    it('sort prop', () => {
+      const params = [
+        { sort: null, expected: null },
+        { sort: undefined, expected: null },
+        { sort: '', expected: null },
+        { sort: 'param', expected: 'param' },
+        { sort: [], expected: '' },
+        { sort: {}, expected: '[object Object]' },
+      ]
+
+      params.forEach(param => {
+        const searchParams = new SearchParams({ sort: param.sort as any })
+        expect(searchParams.sort).toBe(param.expected)
+      })
+    })
+
+    it('sort dir', () => {
+      const searchParams = new SearchParams({ sort: null, sortDir: 'asc' })
+      expect(searchParams.sortDir).toBe(null)
+
+      const params = [
+        { sortDir: null, expected: 'desc' },
+        { sortDir: undefined, expected: 'desc' },
+        { sortDir: 'foo', expected: 'desc' },
+        { sortDir: [], expected: 'desc' },
+        { sortDir: {}, expected: 'desc' },
+        { sortDir: 'asc', expected: 'asc' },
+        { sortDir: 'dev', expected: 'desc' },
+      ]
+
+      params.forEach(param => {
+        const searchParams = new SearchParams({
+          sort: 'field',
+          sortDir: param.sortDir as any,
+        })
+
+        expect(searchParams.sortDir).toBe(param.expected)
+      })
+    })
+  })
+
+  it('filter', () => {
+    const params = [
+      { filter: null, expected: null },
+      { filter: undefined, expected: null },
+      { filter: '', expected: null },
+      { filter: 'param', expected: 'param' },
+      { filter: [], expected: '' },
+      { filter: {}, expected: '[object Object]' },
+    ]
+
+    params.forEach(param => {
+      const searchParams = new SearchParams({
+        filter: param.filter as any,
+      })
+
+      expect(searchParams.filter).toBe(param.expected)
+    })
+  })
+})

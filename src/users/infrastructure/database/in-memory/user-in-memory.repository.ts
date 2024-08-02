@@ -1,11 +1,10 @@
-import { AbstractEntity } from '@/shared/domain/entities/entity'
 import { NotFoundError } from '@/shared/domain/errors/not-found-error'
-import { InMemoryRepository } from '@/shared/domain/repositories/in-memory.repository'
+import { InMemorySearchableRepository } from '@/shared/domain/repositories/in-memory-searchable.repository'
 import { UserEntity } from '@/users/domain/entities/user.entity'
 import { UserRepositoryInterface } from '@/users/domain/repositories/user-repository.interface'
 
 export class InMemoryUserRepository
-  extends InMemoryRepository<UserEntity>
+  extends InMemorySearchableRepository<UserEntity>
   implements UserRepositoryInterface
 {
   async findByEmail(email: string): Promise<UserEntity> {
