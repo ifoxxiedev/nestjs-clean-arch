@@ -2,7 +2,7 @@ import { BadRequestError } from '../../../shared/application/errors/bad-request-
 import { UserRepository } from '@/users/domain/repositories/user-repository.interface'
 import { UserEntity } from '@/users/domain/entities/user.entity'
 import { HashProvider } from '@/shared/application/providers/hash-provider'
-import { UserOutput } from '../dtos/user-output'
+import { UserOutput, UserOutputMapper } from '../dtos/user-output'
 import { UseCaseInterface } from '@/shared/application/usecases/use-case'
 
 export namespace SignupUseCase {
@@ -32,7 +32,7 @@ export namespace SignupUseCase {
       const entity = new UserEntity({ ...input, password: hashPassword })
       await this.userRepository.insert(entity)
 
-      return entity.toJSON()
+      return UserOutputMapper.toOutput(entity)
     }
   }
 }

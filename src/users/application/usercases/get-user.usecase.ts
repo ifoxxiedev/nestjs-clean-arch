@@ -1,5 +1,5 @@
 import { UserRepository } from '@/users/domain/repositories/user-repository.interface'
-import { UserOutput } from '../dtos/user-output'
+import { UserOutput, UserOutputMapper } from '../dtos/user-output'
 import { UseCaseInterface } from '@/shared/application/usecases/use-case'
 
 export namespace GetUserUseCase {
@@ -16,7 +16,7 @@ export namespace GetUserUseCase {
 
     async execute(input: Input): Promise<Output> {
       const user = await this.userRepository.findById(input.id)
-      return user.toJSON()
+      return UserOutputMapper.toOutput(user)
     }
   }
 }
