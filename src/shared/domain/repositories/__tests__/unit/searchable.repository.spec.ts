@@ -56,6 +56,11 @@ describe('SearchableRepository unit tests', () => {
         { sort: null, expected: null },
         { sort: undefined, expected: null },
         { sort: '', expected: null },
+        { sort: 0, expected: '0' },
+        { sort: -1, expected: '-1' },
+        { sort: 1, expected: '1' },
+        { sort: false, expected: 'false' },
+        { sort: true, expected: 'true' },
         { sort: 'param', expected: 'param' },
         { sort: [], expected: '' },
         { sort: {}, expected: '[object Object]' },
@@ -79,6 +84,8 @@ describe('SearchableRepository unit tests', () => {
         { sortDir: {}, expected: 'desc' },
         { sortDir: 'asc', expected: 'asc' },
         { sortDir: 'dev', expected: 'desc' },
+        { sortDir: 'DESC', expected: 'desc' },
+        { sortDir: 'ASC', expected: 'asc' },
       ]
 
       params.forEach(param => {
