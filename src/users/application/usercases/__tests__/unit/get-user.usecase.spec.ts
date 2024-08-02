@@ -8,9 +8,10 @@ import { UserEntity } from '@/users/domain/entities/user.entity'
 
 import { GetUserUseCase } from '../../get-user.usecase'
 import { NotFoundError } from '@/shared/domain/errors/not-found-error'
+import { UseCaseInterface } from '@/shared/application/usecases/use-case'
 
 describe('GetUser usecase unit tests', () => {
-  let sut: GetUserUseCase.UseCase
+  let sut: UseCaseInterface<GetUserUseCase.Input, GetUserUseCase.Output>
   let repository: UserRepository.RepositoryInterface
 
   beforeEach(() => {

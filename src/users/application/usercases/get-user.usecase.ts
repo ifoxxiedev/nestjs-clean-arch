@@ -1,5 +1,6 @@
 import { UserRepository } from '@/users/domain/repositories/user-repository.interface'
 import { UserOutput } from '../dtos/user-output'
+import { UseCaseInterface } from '@/shared/application/usecases/use-case'
 
 export namespace GetUserUseCase {
   export type Input = {
@@ -8,7 +9,7 @@ export namespace GetUserUseCase {
 
   export type Output = UserOutput
 
-  export class UseCase {
+  export class UseCase implements UseCaseInterface<Input, Output> {
     constructor(
       private readonly userRepository: UserRepository.RepositoryInterface,
     ) {}

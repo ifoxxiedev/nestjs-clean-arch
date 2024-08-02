@@ -4,6 +4,7 @@ import { UserRepository } from '@/users/domain/repositories/user-repository.inte
 import { UserEntity } from '@/users/domain/entities/user.entity'
 import { HashProvider } from '@/shared/application/providers/hash-provider'
 import { UserOutput } from '../dtos/user-output'
+import { UseCaseInterface } from '@/shared/application/usecases/use-case'
 
 export namespace SignupUseCase {
   export type Input = {
@@ -14,7 +15,7 @@ export namespace SignupUseCase {
 
   export type Output = UserOutput
 
-  export class UseCase {
+  export class UseCase implements UseCaseInterface<Input, Output> {
     constructor(
       private readonly userRepository: UserRepository.RepositoryInterface,
       private readonly hashProvider: HashProvider,

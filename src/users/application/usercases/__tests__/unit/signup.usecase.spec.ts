@@ -7,9 +7,10 @@ import { UserDataBuilder } from '@/users/domain/testing/helpers/user-data-builde
 import { UserEntity } from '@/users/domain/entities/user.entity'
 import { BadRequestError } from '@/users/application/errors/bad-request-error'
 import { ConflictError } from '@/shared/domain/errors/conflict-error'
+import { UseCaseInterface } from '@/shared/application/usecases/use-case'
 
 describe('SignUp UseCase unit tests', () => {
-  let sut: SignupUseCase.UseCase
+  let sut: UseCaseInterface<SignupUseCase.Input, SignupUseCase.Output>
   let repository: UserRepository.RepositoryInterface
   let hashProvider: HashProvider
 
