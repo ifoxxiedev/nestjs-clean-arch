@@ -11,7 +11,7 @@ export type SearchProps<Filter = string> = {
   filter?: Filter
 }
 
-export type SearchResultProps<E extends AbstractEntity, Filter = string> = {
+export type SearchResultProps<E extends AbstractEntity, Filter> = {
   items: E[]
   total: number
   currentPage: number
@@ -56,14 +56,14 @@ export class SearchResult<E extends AbstractEntity, Filter = string> {
   }
 }
 
-export class SearchParams {
+export class SearchParams<Filter = string> {
   protected _page?: number = 1
   protected _perPage?: number = 15
   protected _sort?: string | null = null
   protected _sortDir?: SortDirection | null = 'asc'
-  protected _filter?: string | null = null
+  protected _filter?: Filter | null = null
 
-  constructor(props: SearchProps = {}) {
+  constructor(props: SearchProps<Filter> = {}) {
     this.page = props.page
     this.perPage = props.perPage
     this.sort = props.sort
@@ -127,23 +127,23 @@ export class SearchParams {
     this._sortDir = dir as SortDirection
   }
 
-  get filter(): string | null {
+  get filter(): Filter | null {
     return this._filter
   }
 
-  private set filter(value: string | null) {
+  private set filter(value: Filter | null) {
     this._filter =
-      value === null || value === undefined || value === '' ? null : `${value}`
+      value === null || value === undefined || value === '' ? null : value
   }
 }
 
 export interface SearchableRepositoryInterface<
   T extends AbstractEntity,
   Filter = string,
-  I = SearchParams,
-  O = SearchResult<T, Filter>,
+  SearchInput extends SearchParams<Filter> = SearchParams<Filter>,
+  SearchOutput extends SearchResult<T, Filter> = SearchResult<T, Filter>,
 > extends RepositoryInterface<T> {
   sortableFields: string[]
 
-  search: (query: I) => Promise<O>
+  search: (query: SearchInput) => Promise<SearchOutput>
 }

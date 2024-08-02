@@ -106,8 +106,8 @@ describe('SearchableRepository unit tests', () => {
         { filter: undefined, expected: null },
         { filter: '', expected: null },
         { filter: 'param', expected: 'param' },
-        { filter: [], expected: '' },
-        { filter: {}, expected: '[object Object]' },
+        { filter: [], expected: [] },
+        { filter: {}, expected: {} },
       ]
 
       params.forEach(param => {
@@ -115,7 +115,7 @@ describe('SearchableRepository unit tests', () => {
           filter: param.filter as any,
         })
 
-        expect(searchParams.filter).toBe(param.expected)
+        expect(searchParams.filter).toEqual(param.expected)
       })
     })
   })

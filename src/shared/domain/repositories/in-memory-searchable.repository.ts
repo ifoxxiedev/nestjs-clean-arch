@@ -7,14 +7,26 @@ import {
   SearchResult,
 } from './searchable-repository-contracts'
 
-export abstract class InMemorySearchableRepository<T extends AbstractEntity>
+export abstract class InMemorySearchableRepository<
+    T extends AbstractEntity,
+    Filter = string,
+  >
   extends InMemoryRepository<T>
-  implements SearchableRepositoryInterface<T>
+  implements
+    SearchableRepositoryInterface<
+      T,
+      Filter,
+      SearchParams<Filter>,
+      SearchResult<T, Filter>
+    >
 {
   sortableFields: string[] = []
 
-  async search(query: SearchParams): Promise<SearchResult<T>> {
-    const itemsFiltered = await this.applyFilter([...this.items], query.filter)
+  async search(query: SearchParams<Filter>): Promise<SearchResult<T, Filter>> {
+    const itemsFiltered = await this.applyFilter(
+      [...this.items],
+      query.filter as any,
+    )
 
     const itemsSorted = await this.applySort(
       itemsFiltered,
@@ -28,12 +40,12 @@ export abstract class InMemorySearchableRepository<T extends AbstractEntity>
       query.perPage,
     )
 
-    return new SearchResult<T>({
+    return new SearchResult<T, Filter>({
       currentPage: query.page,
       perPage: query.perPage,
       items: itemsPaginated,
       total: itemsSorted.length,
-      filter: query.filter,
+      filter: query.filter as any,
       sort: query.sort,
       sortDir: query.sortDir,
     })

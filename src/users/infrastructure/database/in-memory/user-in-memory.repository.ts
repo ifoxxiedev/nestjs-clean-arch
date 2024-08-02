@@ -1,15 +1,17 @@
 import { NotFoundError } from '@/shared/domain/errors/not-found-error'
 import { InMemorySearchableRepository } from '@/shared/domain/repositories/in-memory-searchable.repository'
 import { UserEntity } from '@/users/domain/entities/user.entity'
-import { UserRepositoryInterface } from '@/users/domain/repositories/user-repository.interface'
+import { UserRepository } from '@/users/domain/repositories/user-repository.interface'
 
 export class InMemoryUserRepository
   extends InMemorySearchableRepository<UserEntity>
-  implements UserRepositoryInterface
+  implements UserRepository.RepositoryInterface
 {
+  sortableFields: string[] = ['name', 'createdAt']
+
   protected async applyFilter(
     items: UserEntity[],
-    filter: string | null,
+    filter: UserRepository.Filter,
   ): Promise<UserEntity[]> {
     if (!filter) {
       return items
