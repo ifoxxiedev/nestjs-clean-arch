@@ -4,16 +4,12 @@ export type UserOutput = {
   id: string
   name: string
   email: string
+  password: string
   createdAt: Date
 }
 
 export class UserOutputMapper {
   static toOutput(user: UserEntity): UserOutput {
-    return {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      createdAt: user.createdAt,
-    }
+    return user.toJSON()
   }
 }
