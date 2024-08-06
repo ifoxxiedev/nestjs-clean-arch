@@ -27,7 +27,7 @@ export namespace ListUsersUseCase {
       searchResult: UserRepository.SearchResult,
     ): Promise<PaginationOutput<UserOutput>> {
       return PaginationOutputMapper.toOutput<UserOutput>(
-        searchResult.items.map(UserOutputMapper.toOutput),
+        searchResult.items.map(item => UserOutputMapper.toOutput(item)),
         searchResult,
       )
     }
