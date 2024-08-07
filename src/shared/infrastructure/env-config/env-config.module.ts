@@ -4,7 +4,7 @@ import { ConfigModule, ConfigModuleOptions } from '@nestjs/config'
 import { join } from 'node:path'
 
 @Module({
-  imports: [],
+  imports: [ConfigModule],
   providers: [EnvConfigService],
   exports: [EnvConfigService],
 })
