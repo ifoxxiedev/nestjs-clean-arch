@@ -11,4 +11,8 @@ export class EnvConfigService implements EnvConfig {
   getNodeEnv(): string {
     return String(this.configService.get('NODE_ENV')).trim()
   }
+
+  getDatabaseUrl(): string {
+    return String(this.configService.get('DATABASE_URL')).trim()
+  }
 }

@@ -8,4 +8,6 @@ export interface EnvConfig {
    * The environment where the application will run
    */
   getNodeEnv(): string
+
+  getDatabaseUrl(): string
 }

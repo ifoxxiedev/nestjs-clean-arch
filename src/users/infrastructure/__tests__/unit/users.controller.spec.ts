@@ -10,7 +10,6 @@ import { UpdateUserUseCase } from '@/users/application/usercases/update-user.use
 import { UpdateUserDto } from '../../dtos/update-user.dto'
 import { UpdatePasswordUseCase } from '@/users/application/usercases/update-password.usecase'
 import { UpdatePasswordDto } from '../../dtos/update-password.dto'
-import { DeleteUserUseCase } from '@/users/application/usercases/delete-user.usecase'
 import { GetUserUseCase } from '@/users/application/usercases/get-user.usecase'
 import { ListUsersUseCase } from '@/users/application/usercases/list-users.usecase'
 

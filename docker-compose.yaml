@@ -1,0 +1,15 @@
+services:
+  postgres:
+    container_name: api-db
+    restart: on-failure
+    tty: true
+    ports:
+      - 5432:5432
+    build:
+      context: .
+      dockerfile: postgres.Dockerfile
+    environment:
+      - POSTGRES_PASSWORD=docker
+      - POSTGRES_DB=projectdb
+    volumes:
+      - ./.docker/dbdata:/var/lib/postgresql/data
