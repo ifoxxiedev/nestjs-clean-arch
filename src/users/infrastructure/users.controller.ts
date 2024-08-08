@@ -27,22 +27,20 @@ import { ListUsersDto } from './dtos/list-users.dto'
 
 @Controller('users')
 export class UsersController {
-  constructor(
-    @Inject(GetUserUseCase.UseCase)
-    private getUserInUseCase: GetUserUseCase.UseCase,
-    @Inject(ListUsersUseCase.UseCase)
-    private listUsersUseCase: ListUsersUseCase.UseCase,
-    @Inject(UpdateUserUseCase.UseCase)
-    private updateUserUseCase: UpdateUserUseCase.UseCase,
-    @Inject(UpdatePasswordUseCase.UseCase)
-    private updatePasswordUseCase: UpdatePasswordUseCase.UseCase,
-    @Inject(SignInUseCase.UseCase)
-    private signInUseCase: SignInUseCase.UseCase,
-    @Inject(SignUpUseCase.UseCase)
-    private signUpUseCase: SignUpUseCase.UseCase,
-    @Inject(DeleteUserUseCase.UseCase)
-    private deleteUseCase: DeleteUserUseCase.UseCase,
-  ) {}
+  @Inject(GetUserUseCase.UseCase)
+  private getUserUseCase: GetUserUseCase.UseCase
+  @Inject(ListUsersUseCase.UseCase)
+  private listUsersUseCase: ListUsersUseCase.UseCase
+  @Inject(UpdateUserUseCase.UseCase)
+  private updateUserUseCase: UpdateUserUseCase.UseCase
+  @Inject(UpdatePasswordUseCase.UseCase)
+  private updatePasswordUseCase: UpdatePasswordUseCase.UseCase
+  @Inject(SignInUseCase.UseCase)
+  private signInUseCase: SignInUseCase.UseCase
+  @Inject(SignUpUseCase.UseCase)
+  private signUpUseCase: SignUpUseCase.UseCase
+  @Inject(DeleteUserUseCase.UseCase)
+  private deleteUseCase: DeleteUserUseCase.UseCase
 
   @Get()
   search(@Query() filters: ListUsersDto) {
@@ -51,7 +49,7 @@ export class UsersController {
 
   @Get('/:id')
   findOne(@Param('id') id: string) {
-    return this.getUserInUseCase.execute({ id })
+    return this.getUserUseCase.execute({ id })
   }
 
   @Post('/signup')

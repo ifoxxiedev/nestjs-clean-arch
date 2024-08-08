@@ -1,7 +1,6 @@
-import { SignUpUseCase } from '@/users/application/usercases/signup.usecase'
+import { SignInUseCase } from '@/users/application/usercases/signin.usecase'
 
-export class SignInDto implements SignUpUseCase.Input {
-  name: string
+export class SignInDto implements SignInUseCase.Input {
   email: string
   password: string
 }
