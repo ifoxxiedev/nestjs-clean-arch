@@ -1,5 +1,5 @@
 import { InMemoryUserRepository } from '@/users/infrastructure/database/in-memory/user-in-memory.repository'
-import { SignupUseCase } from '../../signup.usecase'
+import { SignUpUseCase } from '../../signup.usecase'
 import { BcryptjsHashProvider } from '@/users/infrastructure/providers/hash-provider/bcryptjs-hash-provider'
 import { HashProvider } from '@/shared/application/providers/hash-provider'
 import { UserRepository } from '@/users/domain/repositories/user-repository.interface'
@@ -10,14 +10,14 @@ import { ConflictError } from '@/shared/domain/errors/conflict-error'
 import { UseCaseInterface } from '@/shared/application/usecases/use-case'
 
 describe('SignUp UseCase unit tests', () => {
-  let sut: UseCaseInterface<SignupUseCase.Input, SignupUseCase.Output>
+  let sut: UseCaseInterface<SignUpUseCase.Input, SignUpUseCase.Output>
   let repository: UserRepository.RepositoryInterface
   let hashProvider: HashProvider
 
   beforeEach(() => {
     repository = new InMemoryUserRepository()
     hashProvider = new BcryptjsHashProvider()
-    sut = new SignupUseCase.UseCase(repository, hashProvider)
+    sut = new SignUpUseCase.UseCase(repository, hashProvider)
   })
 
   it('should not be able to register with same email twice', async () => {
