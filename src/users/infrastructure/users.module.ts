@@ -10,18 +10,29 @@ import { DeleteUserUseCase } from '../application/usercases/delete-user.usecase'
 import { UpdatePasswordUseCase } from '../application/usercases/update-password.usecase'
 import { UpdateUserUseCase } from '../application/usercases/update-user.usecase'
 import { injectDependency } from '@/shared/infrastructure/di/inject-dependency'
+import { PrismaService } from '@/shared/infrastructure/database/prisma/prisma.service'
+import { UserPrismaRepository } from './database/prisma/repositories/user-prisma.repository'
 
 @Module({
+  imports: [],
   controllers: [UsersController],
   providers: [
     {
-      provide: 'UserRepository',
-      useClass: InMemoryUserRepository,
+      provide: 'PrismaService',
+      useClass: PrismaService,
     },
     {
       provide: 'HashProvider',
       useClass: BcryptjsHashProvider,
     },
+    {
+      provide: 'UserRepository',
+      inject: ['PrismaService'],
+      useFactory: (prismaService: PrismaService) => {
+        return new UserPrismaRepository(prismaService)
+      },
+    },
+
     injectDependency(SignInUseCase.UseCase, ['UserRepository', 'HashProvider']),
     injectDependency(SignUpUseCase.UseCase, ['UserRepository', 'HashProvider']),
     injectDependency(UpdateUserUseCase.UseCase, ['UserRepository']),
