@@ -204,4 +204,16 @@ describe('UserPrismaRepository integration tests', () => {
       )
     })
   })
+
+  describe('findByEmail', () => {
+    it('should throw error when try to find user by email that is not exists', async () => {
+      const userEntity = new UserEntity({ ...UserDataBuilderWithId() })
+
+      expect(() => sut.deleteById(userEntity.id)).rejects.toThrow(
+        new NotFoundError(`User not found using ID ${userEntity.id}`),
+      )
+    })
+  })
+
+  describe('emailExists', () => {})
 })

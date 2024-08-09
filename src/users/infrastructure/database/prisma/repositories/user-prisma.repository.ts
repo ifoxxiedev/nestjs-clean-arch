@@ -4,6 +4,7 @@ import { UserEntity } from '@/users/domain/entities/user.entity'
 import { UserRepository } from '@/users/domain/repositories/user-repository.interface'
 import { UserModelMapper } from '../models/user-model.mapper'
 import { SortDirection } from '@/shared/domain/repositories/searchable-repository-contracts'
+import { ConflictError } from '@/shared/domain/errors/conflict-error'
 
 export class UserPrismaRepository
   implements UserRepository.RepositoryInterface
@@ -41,14 +42,14 @@ export class UserPrismaRepository
   }
 
   async emailExists(email: string): Promise<void> {
-    const user = await this.prismaService.user.findFirst({
+    const user = await this.prismaService.user.findUnique({
       where: {
         email,
       },
     })
 
     if (user) {
-      throw new Error(`Email ${email} already exists`)
+      throw new ConflictError(`Email address already exists`)
     }
   }
 
