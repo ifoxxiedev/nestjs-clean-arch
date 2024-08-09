@@ -64,7 +64,7 @@ export class UserPrismaRepository
             mode: 'insensitive',
           },
         }
-      : ({} as any)
+      : (undefined as any)
 
     const total = await this.prismaService.user.count({ where })
 
@@ -77,19 +77,19 @@ export class UserPrismaRepository
         : {
             createdAt: 'desc' as SortDirection,
           },
-      skip: page && page > 0 ? (page - 1) * perPage : 1,
-      take: perPage && perPage > 0 ? perPage : 15,
+      skip: page && page > 0 ? (page - 1) * perPage : 0,
+      take: perPage ?? 15,
     } as any
 
     const users = await this.prismaService.user.findMany(query)
 
     return new UserRepository.SearchResult({
       total,
-      currentPage: page,
+      currentPage: page ? page : 1,
+      perPage: perPage ?? 15,
       filter,
       sort,
       sortDir,
-      perPage,
       items: users.map(user => UserModelMapper.toEntity(user)),
     })
   }

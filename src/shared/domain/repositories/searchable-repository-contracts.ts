@@ -64,10 +64,10 @@ export class SearchParams<Filter = string> {
   protected _filter?: Filter | null = null
 
   constructor(props: SearchProps<Filter> = {}) {
-    this.page = props.page
-    this.perPage = props.perPage
+    this.page = props.page ?? 1
+    this.perPage = props.perPage ?? 15
     this.sort = props.sort
-    this.sortDir = props.sortDir
+    this.sortDir = props.sortDir ?? 'desc'
     this.filter = props.filter
   }
 

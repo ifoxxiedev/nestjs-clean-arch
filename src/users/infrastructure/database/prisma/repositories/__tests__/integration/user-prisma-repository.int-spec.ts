@@ -12,6 +12,7 @@ import { DatabaseModule } from '@/shared/infrastructure/database/database.module
 import { PrismaService } from '@/shared/infrastructure/database/prisma/prisma.service'
 import { NotFoundError } from '@/shared/domain/errors/not-found-error'
 import { UserModelMapper } from '../../../models/user-model.mapper'
+import { UserRepository } from '@/users/domain/repositories/user-repository.interface'
 
 describe('UserPrismaRepository integration tests', () => {
   const prismaClient = new PrismaClient()
@@ -86,6 +87,72 @@ describe('UserPrismaRepository integration tests', () => {
       const users = await sut.findAll()
       expect(users).toHaveLength(1)
       expect(users).toStrictEqual([entity])
+    })
+  })
+
+  describe('search', () => {
+    it('should return default pagination result', async () => {
+      const createdAt = new Date()
+
+      const entities = Array.from({ length: 16 }, (_, index) => {
+        createdAt.setSeconds(createdAt.getSeconds() + 1)
+        return new UserEntity({
+          ...UserDataBuilderWithId(),
+          name: `user ${index}`,
+          email: `user-${index}@email.com`,
+        })
+      })
+
+      await prismaService.user.createMany({
+        data: entities.map(e => UserModelMapper.toPersistence(e)),
+      })
+
+      const result = await sut.search(new UserRepository.SearchParams({}))
+
+      expect(result.currentPage).toBe(1)
+      expect(result.perPage).toBe(15)
+      expect(result.lastPage).toBe(2)
+      expect(result.filter).toBe(null)
+      expect(result.sort).toBe(null)
+      expect(result.sortDir).toBe(null)
+      expect(result.total).toBe(entities.length)
+      expect(result.items).toHaveLength(15)
+      expect(result.items[0]).toStrictEqual(entities[entities.length - 1])
+    })
+
+    it('should return with custom pagination and filter', async () => {
+      const createdAt = new Date()
+
+      const entities = ['a', 'b', 'c', 'd', 'TEST'].map((name, index) => {
+        createdAt.setSeconds(createdAt.getSeconds() + 1)
+        return new UserEntity({
+          ...UserDataBuilderWithId({ name }),
+        })
+      })
+
+      await prismaService.user.createMany({
+        data: entities.map(e => UserModelMapper.toPersistence(e)),
+      })
+
+      const result = await sut.search(
+        new UserRepository.SearchParams({
+          filter: 'TEST',
+          page: 1,
+          perPage: 15,
+          sort: 'name',
+          sortDir: 'asc',
+        }),
+      )
+
+      expect(result.currentPage).toBe(1)
+      expect(result.perPage).toBe(15)
+      expect(result.lastPage).toBe(1)
+      expect(result.filter).toBe('TEST')
+      expect(result.sort).toBe('name')
+      expect(result.sortDir).toBe('asc')
+      expect(result.total).toBe(1)
+      expect(result.items).toHaveLength(1)
+      expect(result.items[0]).toStrictEqual(entities[entities.length - 1])
     })
   })
 })

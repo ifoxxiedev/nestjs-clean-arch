@@ -54,8 +54,6 @@ export class UsersController {
 
   @Post('/signup')
   signUp(@Body() createUserDto: SignUpDto) {
-    console.log(createUserDto)
-
     return this.signUpUseCase.execute(createUserDto)
   }
 

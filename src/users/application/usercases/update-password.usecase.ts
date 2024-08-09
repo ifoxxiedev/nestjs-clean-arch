@@ -35,8 +35,6 @@ export namespace UpdatePasswordUseCase {
 
       const user = await this.userRepository.findById(input.id)
 
-      console.log(input, user)
-
       const passwordsMatch = await this.hashProvider.compareHash(
         input.oldPassword,
         user.password,
