@@ -18,12 +18,6 @@ export class UserModelMapper {
   }
 
   static toPersistence(userEntity: UserEntity): User {
-    return {
-      id: userEntity.id,
-      email: userEntity.email,
-      password: userEntity.password,
-      name: userEntity.name,
-      createdAt: userEntity.createdAt,
-    }
+    return userEntity.toJSON()
   }
 }

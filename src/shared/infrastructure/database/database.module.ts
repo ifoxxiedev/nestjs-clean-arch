@@ -11,14 +11,17 @@ import { PrismaClient } from '@prisma/client'
 })
 export class DatabaseModule {
   static forTestPrisma(prismaClient: PrismaClient): DynamicModule {
+    const providers = [
+      {
+        provide: PrismaService,
+        useFactory: () => prismaClient as PrismaService,
+      },
+    ]
+
     return {
       module: DatabaseModule,
-      providers: [
-        {
-          provide: PrismaService,
-          useFactory: () => prismaClient as PrismaService,
-        },
-      ],
+      providers: [...providers],
+      exports: [...providers],
     }
   }
 }

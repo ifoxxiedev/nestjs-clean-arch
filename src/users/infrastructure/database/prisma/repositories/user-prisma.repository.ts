@@ -3,13 +3,14 @@ import { PrismaService } from '@/shared/infrastructure/database/prisma/prisma.se
 import { UserEntity } from '@/users/domain/entities/user.entity'
 import { UserRepository } from '@/users/domain/repositories/user-repository.interface'
 import { UserModelMapper } from '../models/user-model.mapper'
+import { SortDirection } from '@/shared/domain/repositories/searchable-repository-contracts'
 
 export class UserPrismaRepository
   implements UserRepository.RepositoryInterface
 {
   constructor(private readonly prismaService: PrismaService) {}
 
-  sortableFields: string[]
+  sortableFields: string[] = ['name', 'createdAt']
 
   async _get(id: string): Promise<UserEntity> {
     try {
@@ -51,22 +52,67 @@ export class UserPrismaRepository
     }
   }
 
-  search: (
-    query: UserRepository.SearchParams,
-  ) => Promise<UserRepository.SearchResult>
+  async search(
+    searchParams: UserRepository.SearchParams,
+  ): Promise<UserRepository.SearchResult> {
+    const { page, perPage, filter, sort, sortDir } = searchParams
 
-  insert(data: UserEntity): Promise<void> {
-    throw new Error('Method not implemented.')
+    const where = filter
+      ? {
+          name: {
+            contains: filter,
+            mode: 'insensitive',
+          },
+        }
+      : ({} as any)
+
+    const total = await this.prismaService.user.count({ where })
+
+    const query = {
+      where,
+      orderBy: this.sortableFields.includes(sort)
+        ? {
+            [sort]: sortDir,
+          }
+        : {
+            createdAt: 'desc' as SortDirection,
+          },
+      skip: page && page > 0 ? (page - 1) * perPage : 1,
+      take: perPage && perPage > 0 ? perPage : 15,
+    } as any
+
+    const users = await this.prismaService.user.findMany(query)
+
+    return new UserRepository.SearchResult({
+      total,
+      currentPage: page,
+      filter,
+      sort,
+      sortDir,
+      perPage,
+      items: users.map(user => UserModelMapper.toEntity(user)),
+    })
   }
+
+  async insert(data: UserEntity): Promise<void> {
+    await this.prismaService.user.create({
+      data: UserModelMapper.toPersistence(data),
+    })
+  }
+
   findById(id: string): Promise<UserEntity> {
     return this._get(id)
   }
-  findAll(): Promise<UserEntity[]> {
-    throw new Error('Method not implemented.')
+
+  async findAll(): Promise<UserEntity[]> {
+    const users = await this.prismaService.user.findMany()
+    return users.map(user => UserModelMapper.toEntity(user))
   }
+
   update(data: UserEntity): Promise<void> {
     throw new Error('Method not implemented.')
   }
+
   deleteById(id: string): Promise<void> {
     throw new Error('Method not implemented.')
   }
