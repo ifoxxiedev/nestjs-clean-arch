@@ -109,11 +109,22 @@ export class UserPrismaRepository
     return users.map(user => UserModelMapper.toEntity(user))
   }
 
-  update(data: UserEntity): Promise<void> {
-    throw new Error('Method not implemented.')
+  async update(data: UserEntity): Promise<void> {
+    await this._get(data.id)
+    await this.prismaService.user.update({
+      where: {
+        id: data.id,
+      },
+      data: UserModelMapper.toPersistence(data),
+    })
   }
 
-  deleteById(id: string): Promise<void> {
-    throw new Error('Method not implemented.')
+  async deleteById(id: string): Promise<void> {
+    await this._get(id)
+    await this.prismaService.user.delete({
+      where: {
+        id: id,
+      },
+    })
   }
 }

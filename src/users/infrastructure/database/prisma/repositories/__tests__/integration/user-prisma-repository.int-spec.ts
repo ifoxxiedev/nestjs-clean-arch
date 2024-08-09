@@ -155,4 +155,53 @@ describe('UserPrismaRepository integration tests', () => {
       expect(result.items[0]).toStrictEqual(entities[entities.length - 1])
     })
   })
+
+  describe('update', () => {
+    it('should throw error when try to update an entity that is not exists', async () => {
+      const userEntity = new UserEntity({ ...UserDataBuilderWithId() })
+
+      expect(() => sut.update(userEntity)).rejects.toThrow(
+        new NotFoundError(`User not found using ID ${userEntity.id}`),
+      )
+    })
+
+    it('should update entity', async () => {
+      const userEntity = new UserEntity({ ...UserDataBuilderWithId() })
+
+      await prismaClient.user.create({
+        data: UserModelMapper.toPersistence(userEntity),
+      })
+
+      userEntity.updateName('foo')
+      await sut.update(userEntity)
+
+      const user = await sut.findById(userEntity.id)
+
+      expect(userEntity.name).toBe(user.name)
+    })
+  })
+
+  describe.only('delete', () => {
+    it('should throw error when try to delete an entity that is not exists', async () => {
+      const userEntity = new UserEntity({ ...UserDataBuilderWithId() })
+
+      expect(() => sut.deleteById(userEntity.id)).rejects.toThrow(
+        new NotFoundError(`User not found using ID ${userEntity.id}`),
+      )
+    })
+
+    it('should delete entity', async () => {
+      const userEntity = new UserEntity({ ...UserDataBuilderWithId() })
+
+      await prismaClient.user.create({
+        data: UserModelMapper.toPersistence(userEntity),
+      })
+
+      await sut.deleteById(userEntity.id)
+
+      expect(() => sut.findById(userEntity.id)).rejects.toThrow(
+        new NotFoundError(`User not found using ID ${userEntity.id}`),
+      )
+    })
+  })
 })
