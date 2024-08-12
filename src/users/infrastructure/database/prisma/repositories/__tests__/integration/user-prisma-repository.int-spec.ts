@@ -13,6 +13,7 @@ import { PrismaService } from '@/shared/infrastructure/database/prisma/prisma.se
 import { NotFoundError } from '@/shared/domain/errors/not-found-error'
 import { UserModelMapper } from '../../../models/user-model.mapper'
 import { UserRepository } from '@/users/domain/repositories/user-repository.interface'
+import { ConflictError } from '@/shared/domain/errors/conflict-error'
 
 describe('UserPrismaRepository integration tests', () => {
   const prismaClient = new PrismaClient()
@@ -181,7 +182,7 @@ describe('UserPrismaRepository integration tests', () => {
     })
   })
 
-  describe.only('delete', () => {
+  describe('delete', () => {
     it('should throw error when try to delete an entity that is not exists', async () => {
       const userEntity = new UserEntity({ ...UserDataBuilderWithId() })
 
@@ -209,11 +210,43 @@ describe('UserPrismaRepository integration tests', () => {
     it('should throw error when try to find user by email that is not exists', async () => {
       const userEntity = new UserEntity({ ...UserDataBuilderWithId() })
 
-      expect(() => sut.deleteById(userEntity.id)).rejects.toThrow(
-        new NotFoundError(`User not found using ID ${userEntity.id}`),
+      expect(() => sut.findByEmail(userEntity.email)).rejects.toThrow(
+        new NotFoundError(`User not found using email ${userEntity.email}`),
       )
+    })
+
+    it('should find a user by email', async () => {
+      const userEntity = new UserEntity({ ...UserDataBuilderWithId() })
+
+      await prismaService.user.create({
+        data: UserModelMapper.toPersistence(userEntity),
+      })
+
+      const result = await sut.findByEmail(userEntity.email)
+      expect(result).toBeDefined()
+      expect(result.toJSON()).toStrictEqual(userEntity.toJSON())
     })
   })
 
-  describe('emailExists', () => {})
+  describe('emailExists', () => {
+    it('should throw error when try to find user by email that already exists', async () => {
+      const userEntity = new UserEntity({
+        ...UserDataBuilderWithId(),
+        email: 'a@a.com',
+      })
+
+      await prismaService.user.create({
+        data: UserModelMapper.toPersistence(userEntity),
+      })
+
+      await expect(() => sut.emailExists('a@a.com')).rejects.toThrow(
+        new ConflictError(`Email address already exists`),
+      )
+    })
+
+    it("shouldn't throw error when check user by email that is not exists", async () => {
+      const userEntity = new UserEntity({ ...UserDataBuilderWithId() })
+      await sut.emailExists(userEntity.email)
+    })
+  })
 })
