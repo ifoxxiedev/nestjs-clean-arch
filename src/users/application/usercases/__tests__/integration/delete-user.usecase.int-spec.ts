@@ -80,5 +80,11 @@ describe('SignUpUseCase integration tests', () => {
     })
 
     await sut.execute(input)
+
+    const userFound = await prismaService.user.findUnique({
+      where: { id: input.id },
+    })
+
+    expect(userFound).toBeNull()
   })
 })
