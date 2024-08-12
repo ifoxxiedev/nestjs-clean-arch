@@ -1,21 +1,16 @@
-import { v4 as uuid } from 'uuid'
 import { PrismaClient } from '@prisma/client'
 import { UserEntity, UserProps } from '@/users/domain/entities/user.entity'
 import { UserDataBuilder } from '@/users/domain/testing/helpers/user-data-builder'
-import { ValidationError } from '@/shared/domain/errors/validation-error'
 import { Test, TestingModule } from '@nestjs/testing'
 import { SignUpUseCase } from '../../signup.usecase'
-import { HashProvider } from '@/shared/application/providers/hash-provider'
-import { BcryptjsHashProvider } from '@/users/infrastructure/providers/hash-provider/bcryptjs-hash-provider'
 import { PrismaService } from '@/shared/infrastructure/database/prisma/prisma.service'
 import { UserPrismaRepository } from '@/users/infrastructure/database/prisma/repositories/user-prisma.repository'
 import { DatabaseModule } from '@/shared/infrastructure/database/database.module'
-import { BadRequestError } from '@/shared/application/errors/bad-request-error'
 import { DeleteUserUseCase } from '../../delete-user.usecase'
 import { NotFoundError } from '@/shared/domain/errors/not-found-error'
 import { UserModelMapper } from '@/users/infrastructure/database/prisma/models/user-model.mapper'
 
-describe('SignUpUseCase integration tests', () => {
+describe('DeleteUserUseCase integration tests', () => {
   let module: TestingModule
   let prismaService: PrismaClient
   let sut: DeleteUserUseCase.UseCase
@@ -71,7 +66,7 @@ describe('SignUpUseCase integration tests', () => {
     )
   })
 
-  it('should delete a user', async () => {
+  it('should delete a user by id', async () => {
     const user = new UserEntity(UserDataBuilder() as UserProps)
     const input = { id: user.id } as DeleteUserUseCase.Input
 

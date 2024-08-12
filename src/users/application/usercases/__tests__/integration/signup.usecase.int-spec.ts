@@ -1,8 +1,5 @@
-import { v4 as uuid } from 'uuid'
 import { PrismaClient } from '@prisma/client'
-import { UserEntity, UserProps } from '@/users/domain/entities/user.entity'
 import { UserDataBuilder } from '@/users/domain/testing/helpers/user-data-builder'
-import { ValidationError } from '@/shared/domain/errors/validation-error'
 import { Test, TestingModule } from '@nestjs/testing'
 import { SignUpUseCase } from '../../signup.usecase'
 import { HashProvider } from '@/shared/application/providers/hash-provider'
