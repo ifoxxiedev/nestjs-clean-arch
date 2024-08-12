@@ -12,6 +12,7 @@ import { UpdatePasswordUseCase } from '@/users/application/usercases/update-pass
 import { UpdatePasswordDto } from '../../dtos/update-password.dto'
 import { GetUserUseCase } from '@/users/application/usercases/get-user.usecase'
 import { ListUsersUseCase } from '@/users/application/usercases/list-users.usecase'
+import { UserPresenter } from '../../presenters/user.presenter'
 
 describe('UsersController unit tests', () => {
   let sut: UsersController
@@ -44,7 +45,7 @@ describe('UsersController unit tests', () => {
     sut['signUpUseCase'] = mockSignUpUseCase as any
 
     const user = await sut.signUp(input)
-    expect(user).toEqual(props)
+    expect(user).toStrictEqual(new UserPresenter(props))
     expect(mockSignUpUseCase.execute).toHaveBeenLastCalledWith(input)
   })
 
@@ -63,7 +64,7 @@ describe('UsersController unit tests', () => {
     sut['signInUseCase'] = mockSignInUseCase as any
 
     const user = await sut.signIn(input)
-    expect(user).toEqual(props)
+    expect(user).toStrictEqual(new UserPresenter(props))
     expect(mockSignInUseCase.execute).toHaveBeenLastCalledWith(input)
   })
 
@@ -81,7 +82,7 @@ describe('UsersController unit tests', () => {
     sut['updateUserUseCase'] = mockUpdateUserUseCase as any
 
     const user = await sut.update(props.id, input)
-    expect(user).toEqual(props)
+    expect(user).toStrictEqual(new UserPresenter(props))
     expect(mockUpdateUserUseCase.execute).toHaveBeenLastCalledWith({
       id,
       ...input,
@@ -105,10 +106,7 @@ describe('UsersController unit tests', () => {
     sut['updatePasswordUseCase'] = mockUpdatePasswordUseCase as any
 
     const user = await sut.updatePassword(props.id, input)
-    expect(user).toEqual({
-      ...output,
-      password: input.password,
-    })
+    expect(user).toStrictEqual(new UserPresenter(props))
 
     expect(mockUpdatePasswordUseCase.execute).toHaveBeenLastCalledWith({
       id,
@@ -140,7 +138,7 @@ describe('UsersController unit tests', () => {
     sut['getUserUseCase'] = mockGetUserUseCase as any
 
     const user = await sut.findOne(props.id)
-    expect(user).toEqual(output)
+    expect(user).toStrictEqual(new UserPresenter(props))
 
     expect(mockGetUserUseCase.execute).toHaveBeenLastCalledWith({
       id,
@@ -171,7 +169,13 @@ describe('UsersController unit tests', () => {
     sut['listUsersUseCase'] = mockListUsersUseCase as any
 
     const result = await sut.search(input)
-    expect(result).toEqual(output)
+    expect(result).toEqual({
+      currentPage: 1,
+      lastPage: 1,
+      perPage: 10,
+      total: 1,
+      items: [new UserPresenter(props)],
+    })
 
     expect(mockListUsersUseCase.execute).toHaveBeenLastCalledWith(input)
   })

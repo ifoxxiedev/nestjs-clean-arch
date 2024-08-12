@@ -53,7 +53,7 @@ export class UsersController {
     const { items, ...pagination } =
       await this.listUsersUseCase.execute(filters)
     return {
-      pagination,
+      ...pagination,
       items: items.map(UsersController.userToResponse),
     }
   }
