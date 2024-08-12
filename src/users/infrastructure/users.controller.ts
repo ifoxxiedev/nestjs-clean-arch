@@ -24,6 +24,8 @@ import { DeleteUserUseCase } from '../application/usercases/delete-user.usecase'
 import { UpdatePasswordDto } from './dtos/update-password.dto'
 import { SignInDto } from './dtos/sign-in.dto'
 import { ListUsersDto } from './dtos/list-users.dto'
+import { UserOutput } from '../application/dtos/user-output'
+import { UserPresenter } from './presenters/user.presenter'
 
 @Controller('users')
 export class UsersController {
@@ -42,38 +44,57 @@ export class UsersController {
   @Inject(DeleteUserUseCase.UseCase)
   private deleteUseCase: DeleteUserUseCase.UseCase
 
+  static userToResponse(output: UserOutput) {
+    return new UserPresenter(output)
+  }
+
   @Get()
-  search(@Query() filters: ListUsersDto) {
-    return this.listUsersUseCase.execute(filters)
+  async search(@Query() filters: ListUsersDto) {
+    const { items, ...pagination } =
+      await this.listUsersUseCase.execute(filters)
+    return {
+      pagination,
+      items: items.map(UsersController.userToResponse),
+    }
   }
 
   @Get('/:id')
-  findOne(@Param('id') id: string) {
-    return this.getUserUseCase.execute({ id })
+  async findOne(@Param('id') id: string) {
+    return UsersController.userToResponse(
+      await this.getUserUseCase.execute({ id }),
+    )
   }
 
   @Post('/signup')
-  signUp(@Body() createUserDto: SignUpDto) {
-    return this.signUpUseCase.execute(createUserDto)
+  async signUp(@Body() createUserDto: SignUpDto) {
+    return UsersController.userToResponse(
+      await this.signUpUseCase.execute(createUserDto),
+    )
   }
 
   @Post('/signin')
   @HttpCode(HttpStatus.OK)
-  signIn(@Body() signInDto: SignInDto) {
-    return this.signInUseCase.execute(signInDto)
+  async signIn(@Body() signInDto: SignInDto) {
+    return UsersController.userToResponse(
+      await this.signInUseCase.execute(signInDto),
+    )
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.updateUserUseCase.execute({ id, ...updateUserDto })
+  async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+    return UsersController.userToResponse(
+      await this.updateUserUseCase.execute({ id, ...updateUserDto }),
+    )
   }
 
   @Patch(':id')
-  updatePassword(
+  async updatePassword(
     @Param('id') id: string,
     @Body() updatePasswordDto: UpdatePasswordDto,
   ) {
-    return this.updatePasswordUseCase.execute({ id, ...updatePasswordDto })
+    return UsersController.userToResponse(
+      await this.updatePasswordUseCase.execute({ id, ...updatePasswordDto }),
+    )
   }
 
   @Delete('/:id')
