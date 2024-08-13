@@ -13,6 +13,7 @@ import { UpdatePasswordDto } from '../../dtos/update-password.dto'
 import { GetUserUseCase } from '@/users/application/usercases/get-user.usecase'
 import { ListUsersUseCase } from '@/users/application/usercases/list-users.usecase'
 import { UserPresenter } from '../../presenters/user.presenter'
+import { UserCollectionPresenter } from '../../presenters/user-collection.presenter'
 
 describe('UsersController unit tests', () => {
   let sut: UsersController
@@ -169,13 +170,15 @@ describe('UsersController unit tests', () => {
     sut['listUsersUseCase'] = mockListUsersUseCase as any
 
     const result = await sut.search(input)
-    expect(result).toEqual({
-      currentPage: 1,
-      lastPage: 1,
-      perPage: 10,
-      total: 1,
-      items: [new UserPresenter(props)],
-    })
+    expect(result).toEqual(
+      new UserCollectionPresenter({
+        currentPage: 1,
+        lastPage: 1,
+        perPage: 10,
+        total: 1,
+        items: [props],
+      }),
+    )
 
     expect(mockListUsersUseCase.execute).toHaveBeenLastCalledWith(input)
   })

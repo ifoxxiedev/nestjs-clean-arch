@@ -26,6 +26,7 @@ import { SignInDto } from './dtos/sign-in.dto'
 import { ListUsersDto } from './dtos/list-users.dto'
 import { UserOutput } from '../application/dtos/user-output'
 import { UserPresenter } from './presenters/user.presenter'
+import { UserCollectionPresenter } from './presenters/user-collection.presenter'
 
 @Controller('users')
 export class UsersController {
@@ -48,14 +49,14 @@ export class UsersController {
     return new UserPresenter(output)
   }
 
+  static listUsersToResponse(output: ListUsersUseCase.Output) {
+    return new UserCollectionPresenter(output)
+  }
+
   @Get()
   async search(@Query() filters: ListUsersDto) {
-    const { items, ...pagination } =
-      await this.listUsersUseCase.execute(filters)
-    return {
-      ...pagination,
-      items: items.map(UsersController.userToResponse),
-    }
+    const output = await this.listUsersUseCase.execute(filters)
+    return UsersController.listUsersToResponse(output)
   }
 
   @Get('/:id')
