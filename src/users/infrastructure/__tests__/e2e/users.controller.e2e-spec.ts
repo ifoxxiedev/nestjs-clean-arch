@@ -51,7 +51,7 @@ describe('UsersController e2e tests', () => {
     expect(repository).toBeDefined()
   })
 
-  describe('POST /users', () => {
+  describe('POST /users/signup', () => {
     it('should create a new user', async () => {
       const { email, name, password } = UserDataBuilder()
 
