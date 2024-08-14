@@ -53,26 +53,49 @@ describe('UsersController e2e tests', () => {
     expect(repository).toBeDefined()
   })
 
-  describe('POST /users/signup', () => {
-    it('should create a new user', async () => {
-      const { email, name, password } = UserDataBuilder()
+  describe('createUser', () => {
+    describe('POST /users/signup', () => {
+      it('should return an error with 422 when the request body is missing', async () => {
+        const res = await supertest(app.getHttpServer())
+          .post('/users/signup')
+          .send({})
+          .expect(422)
 
-      const res = await supertest(app.getHttpServer())
-        .post('/users/signup')
-        .send({ name, email, password })
-        .expect(201)
+        expect(res.body).toStrictEqual({
+          message: [
+            'name should not be empty',
+            'name must be a string',
+            'email must be an email',
+            'email should not be empty',
+            'email must be a string',
+            'password should not be empty',
+            'password must be a string',
+          ],
+          error: 'Unprocessable Entity',
+          statusCode: 422,
+        })
+      })
 
-      expect(res.body.data.password).not.toBeDefined()
-      expect(res.body.data.id).toBeDefined()
-      expect(res.body.data.name).toBeDefined()
-      expect(res.body.data.email).toBeDefined()
+      it('should create a new user', async () => {
+        const { email, name, password } = UserDataBuilder()
 
-      const user = await repository.findById(res.body.data.id)
-      const userSerializes = instanceToPlain(
-        UsersController.userToResponse(user.toJSON()),
-      )
+        const res = await supertest(app.getHttpServer())
+          .post('/users/signup')
+          .send({ name, email, password })
+          .expect(201)
 
-      expect(res.body.data).toStrictEqual(userSerializes)
+        expect(res.body.data.password).not.toBeDefined()
+        expect(res.body.data.id).toBeDefined()
+        expect(res.body.data.name).toBeDefined()
+        expect(res.body.data.email).toBeDefined()
+
+        const user = await repository.findById(res.body.data.id)
+        const userSerializes = instanceToPlain(
+          UsersController.userToResponse(user.toJSON()),
+        )
+
+        expect(res.body.data).toStrictEqual(userSerializes)
+      })
     })
   })
 })
