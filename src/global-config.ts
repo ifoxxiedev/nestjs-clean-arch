@@ -1,0 +1,21 @@
+import { NestFactory, Reflector } from '@nestjs/core'
+import { AppModule } from './app.module'
+import {
+  FastifyAdapter,
+  NestFastifyApplication,
+} from '@nestjs/platform-fastify'
+import {
+  ClassSerializerInterceptor,
+  INestApplication,
+  ValidationPipe,
+} from '@nestjs/common'
+import { WrapperDataInterceptor } from './shared/infrastructure/interceptors/wrapper-data.interceptor'
+
+export function applyGlobalConfig(app: INestApplication) {
+  app.useGlobalInterceptors(
+    new WrapperDataInterceptor(),
+    new ClassSerializerInterceptor(app.get(Reflector)),
+  )
+
+  app.useGlobalPipes(new ValidationPipe())
+}

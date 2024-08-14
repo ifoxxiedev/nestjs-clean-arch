@@ -4,7 +4,7 @@ import {
   FastifyAdapter,
   NestFastifyApplication,
 } from '@nestjs/platform-fastify'
-import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common'
+import { applyGlobalConfig } from './global-config'
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -12,8 +12,7 @@ async function bootstrap() {
     new FastifyAdapter({ logger: true }),
   )
 
-  app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)))
-  app.useGlobalPipes(new ValidationPipe())
+  applyGlobalConfig(app)
 
   await app.listen(3000, '0.0.0.0')
 }

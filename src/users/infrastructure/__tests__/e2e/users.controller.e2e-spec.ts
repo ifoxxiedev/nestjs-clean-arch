@@ -10,6 +10,7 @@ import supertest from 'supertest'
 import { UserDataBuilder } from '@/users/domain/testing/helpers/user-data-builder'
 import { UsersController } from '../../users.controller'
 import { instanceToPlain } from 'class-transformer'
+import { applyGlobalConfig } from '@/global-config'
 
 describe('UsersController e2e tests', () => {
   let module: TestingModule
@@ -32,6 +33,7 @@ describe('UsersController e2e tests', () => {
     }).compile()
 
     app = module.createNestApplication()
+    applyGlobalConfig(app)
     await app.init()
 
     repository = app.get('UserRepository')
