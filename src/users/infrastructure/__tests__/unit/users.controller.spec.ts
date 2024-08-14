@@ -170,6 +170,9 @@ describe('UsersController unit tests', () => {
     sut['listUsersUseCase'] = mockListUsersUseCase as any
 
     const result = await sut.search(input)
+
+    expect(result).toBeInstanceOf(UserCollectionPresenter)
+
     expect(result).toEqual(
       new UserCollectionPresenter({
         currentPage: 1,
