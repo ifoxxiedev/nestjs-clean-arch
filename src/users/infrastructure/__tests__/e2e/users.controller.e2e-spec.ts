@@ -62,17 +62,17 @@ describe('UsersController e2e tests', () => {
         .send({ name, email, password })
         .expect(201)
 
-      expect(res.body.password).not.toBeDefined()
-      expect(res.body.id).toBeDefined()
-      expect(res.body.name).toBeDefined()
-      expect(res.body.email).toBeDefined()
+      expect(res.body.data.password).not.toBeDefined()
+      expect(res.body.data.id).toBeDefined()
+      expect(res.body.data.name).toBeDefined()
+      expect(res.body.data.email).toBeDefined()
 
-      const user = await repository.findById(res.body.id)
+      const user = await repository.findById(res.body.data.id)
       const userSerializes = instanceToPlain(
         UsersController.userToResponse(user.toJSON()),
       )
 
-      expect(res.body).toStrictEqual(userSerializes)
+      expect(res.body.data).toStrictEqual(userSerializes)
     })
   })
 })
