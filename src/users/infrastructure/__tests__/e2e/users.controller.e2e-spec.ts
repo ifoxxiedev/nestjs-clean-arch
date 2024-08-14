@@ -58,6 +58,40 @@ describe('UsersController e2e tests', () => {
     expect(repository).toBeDefined()
   })
 
+  describe.only('findOne', () => {
+    describe('GET /users/:id', () => {
+      it('should return an error with 404 when user is not found', async () => {
+        const entity = new UserEntity(UserDataBuilderWithId())
+
+        await supertest(app.getHttpServer())
+          .put(`/users/${entity.id}`)
+          .send({ name: entity.name })
+          .expect(404, {
+            statusCode: 404,
+            error: 'NotFound',
+            message: `User not found using ID ${entity.id}`,
+          })
+      })
+
+      it('should return user', async () => {
+        const entity = new UserEntity(UserDataBuilderWithId())
+        await repository.insert(entity)
+
+        const res = await supertest(app.getHttpServer())
+          .put(`/users/${entity.id}`)
+          .send({ name: entity.name })
+          .expect(200)
+
+        const user = await repository.findById(res.body.data.id)
+        const userSerializes = instanceToPlain(
+          UsersController.userToResponse(user.toJSON()),
+        )
+
+        expect(res.body.data).toStrictEqual(userSerializes)
+      })
+    })
+  })
+
   describe('updateUser', () => {
     describe('PUT /users/:id', () => {
       it('should return an error with 422 when the request body name is missing', async () => {
