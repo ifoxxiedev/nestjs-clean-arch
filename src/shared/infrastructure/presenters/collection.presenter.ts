@@ -14,7 +14,7 @@ export abstract class CollectionPresenter {
 
   @Expose({ name: 'meta' })
   get meta() {
-    return instanceToPlain(this.paginationPresenter)
+    return this.paginationPresenter
   }
 
   abstract get data(): any
