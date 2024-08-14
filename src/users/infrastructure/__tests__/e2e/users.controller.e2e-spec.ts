@@ -58,6 +58,56 @@ describe('UsersController e2e tests', () => {
     expect(repository).toBeDefined()
   })
 
+  describe('updateUser', () => {
+    describe('PUT /users/:id', () => {
+      it('should return an error with 422 when the request body name is missing', async () => {
+        const entity = new UserEntity(UserDataBuilderWithId())
+        await repository.insert(entity)
+
+        const res = await supertest(app.getHttpServer())
+          .put(`/users/${entity.id}`)
+          .send({})
+          .expect(422)
+
+        expect(res.body).toStrictEqual({
+          message: ['name should not be empty', 'name must be a string'],
+          error: 'Unprocessable Entity',
+          statusCode: 422,
+        })
+      })
+
+      it('should update an user name', async () => {
+        const entity = new UserEntity(UserDataBuilderWithId())
+        await repository.insert(entity)
+
+        const res = await supertest(app.getHttpServer())
+          .put(`/users/${entity.id}`)
+          .send({ name: 'new name' })
+          .expect(200)
+
+        const user = await repository.findById(entity.id)
+        const userSerialized = instanceToPlain(
+          UsersController.userToResponse(user.toJSON()),
+        )
+
+        expect(res.body.data).toStrictEqual(userSerialized)
+      })
+
+      it('should return an error with 404 when user is not found', async () => {
+        const entity = new UserEntity(UserDataBuilderWithId())
+
+        await supertest(app.getHttpServer())
+          .put(`/users/${entity.id}`)
+          .send({ name: entity.name })
+          .expect(404, {
+            statusCode: 404,
+            error: 'NotFound',
+            message: `User not found using ID ${entity.id}`,
+          })
+      })
+    })
+  })
+
   describe('createUser', () => {
     describe('POST /users/signup', () => {
       it('should return an error with 422 when the request body is missing', async () => {
@@ -148,7 +198,7 @@ describe('UsersController e2e tests', () => {
         })
       })
 
-      it.only('should return an error with 409 when email already exists', async () => {
+      it('should return an error with 409 when email already exists', async () => {
         const entity = new UserEntity(UserDataBuilderWithId())
 
         await repository.insert(entity)
