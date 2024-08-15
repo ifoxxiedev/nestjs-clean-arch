@@ -15,6 +15,7 @@ import { instanceToPlain } from 'class-transformer'
 import { applyGlobalConfig } from '@/global-config'
 import { UserEntity } from '@/users/domain/entities/user.entity'
 import { HashProvider } from '@/shared/application/providers/hash-provider'
+import { AuthService } from '@/auth/infrastructure/auth.service'
 
 describe('UsersController e2e tests', () => {
   let module: TestingModule
@@ -22,6 +23,9 @@ describe('UsersController e2e tests', () => {
 
   let repository: UserRepository.RepositoryInterface
   let hashProvider: HashProvider
+  let authService: AuthService
+
+  let accessToken: string
 
   const prismaService = new PrismaClient()
 
@@ -42,6 +46,7 @@ describe('UsersController e2e tests', () => {
 
     repository = app.get('UserRepository')
     hashProvider = app.get('HashProvider')
+    authService = app.get(AuthService)
   })
 
   afterAll(() => {
@@ -51,6 +56,9 @@ describe('UsersController e2e tests', () => {
   })
 
   beforeEach(async () => {
+    const user = new UserEntity(UserDataBuilderWithId())
+    accessToken = (await authService.generateJwt(user.id)).accessToken
+
     await prismaService.user.deleteMany()
   })
 
@@ -67,6 +75,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .get(`/users?${queryParams.toString()}`)
+          .set('Authorization', `Bearer ${accessToken}`)
           .expect(422)
 
         expect(res.body).toStrictEqual({
@@ -99,6 +108,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .get(`/users?${queryParams.toString()}`)
+          .set('Authorization', `Bearer ${accessToken}`)
           .expect(200)
 
         expect(res.body.data).toHaveLength(3)
@@ -145,6 +155,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .get(`/users?${queryParams.toString()}`)
+          .set('Authorization', `Bearer ${accessToken}`)
           .expect(200)
 
         expect(res.body.data).toHaveLength(arrange.length)
@@ -174,6 +185,7 @@ describe('UsersController e2e tests', () => {
 
         await supertest(app.getHttpServer())
           .delete(`/users/${entity.id}`)
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ name: entity.name })
           .expect(404, {
             statusCode: 404,
@@ -188,6 +200,7 @@ describe('UsersController e2e tests', () => {
 
         await supertest(app.getHttpServer())
           .delete(`/users/${entity.id}`)
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ name: entity.name })
           .expect(204)
 
@@ -205,6 +218,7 @@ describe('UsersController e2e tests', () => {
 
         await supertest(app.getHttpServer())
           .get(`/users/${entity.id}`)
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ name: entity.name })
           .expect(404, {
             statusCode: 404,
@@ -219,6 +233,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .get(`/users/${entity.id}`)
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ name: entity.name })
           .expect(200)
 
@@ -239,6 +254,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .put(`/users/${entity.id}`)
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({})
           .expect(422)
 
@@ -255,6 +271,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .put(`/users/${entity.id}`)
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ name: 'new name' })
           .expect(200)
 
@@ -272,6 +289,7 @@ describe('UsersController e2e tests', () => {
         await supertest(app.getHttpServer())
           .put(`/users/${entity.id}`)
           .send({ name: entity.name })
+          .set('Authorization', `Bearer ${accessToken}`)
           .expect(404, {
             statusCode: 404,
             error: 'NotFound',
@@ -289,6 +307,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .patch(`/users/${entity.id}`)
+          .set('Authorization', `Bearer ${accessToken}`)
           .send()
           .expect(422)
 
@@ -310,6 +329,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .patch(`/users/${entity.id}`)
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ password: 'new password' })
           .expect(422)
 
@@ -329,6 +349,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .patch(`/users/${entity.id}`)
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ oldPassword: 'old password' })
           .expect(422)
 
@@ -347,6 +368,7 @@ describe('UsersController e2e tests', () => {
 
         await supertest(app.getHttpServer())
           .patch(`/users/${entity.id}`)
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ password: 'password', oldPassword: 'old_password' })
           .expect(404, {
             statusCode: 404,
@@ -367,6 +389,7 @@ describe('UsersController e2e tests', () => {
 
         await supertest(app.getHttpServer())
           .patch(`/users/${entity.id}`)
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ password: 'new_password', oldPassword: plainPassword })
           .expect(200)
 
@@ -391,6 +414,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .patch(`/users/${entity.id}`)
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ password: 'new_password', oldPassword: 'invalid_password' })
           .expect(422)
 
@@ -408,6 +432,7 @@ describe('UsersController e2e tests', () => {
       it('should return an error with 422 when the request body is missing', async () => {
         const res = await supertest(app.getHttpServer())
           .post('/users/signup')
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({})
           .expect(422)
 
@@ -431,6 +456,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .post('/users/signup')
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ name: undefined, email, password })
           .expect(422)
 
@@ -446,6 +472,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .post('/users/signup')
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ name, email: undefined, password })
           .expect(422)
 
@@ -465,6 +492,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .post('/users/signup')
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ name, email, password: undefined })
           .expect(422)
 
@@ -483,6 +511,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .post('/users/signup')
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ email, name, password, field: 'x' })
           .expect(422)
 
@@ -500,6 +529,7 @@ describe('UsersController e2e tests', () => {
 
         await supertest(app.getHttpServer())
           .post('/users/signup')
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({
             name: entity.name,
             email: entity.email,
@@ -518,6 +548,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .post('/users/signup')
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ name, email, password })
           .expect(201)
 
@@ -541,6 +572,7 @@ describe('UsersController e2e tests', () => {
       it('should return an error with 422 when the request body is missing', async () => {
         const res = await supertest(app.getHttpServer())
           .post('/users/signin')
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({})
           .expect(422)
 
@@ -562,6 +594,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .post('/users/signin')
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ email: undefined, password })
           .expect(422)
 
@@ -581,6 +614,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .post('/users/signin')
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ email, password: undefined })
           .expect(422)
 
@@ -599,6 +633,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .post('/users/signin')
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ email, name, password })
           .expect(422)
 
@@ -614,6 +649,7 @@ describe('UsersController e2e tests', () => {
 
         await supertest(app.getHttpServer())
           .post('/users/signin')
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({
             email: entity.email,
             password: entity.password,
@@ -637,8 +673,9 @@ describe('UsersController e2e tests', () => {
 
         await repository.insert(entity)
 
-        const res = await supertest(app.getHttpServer())
+        await supertest(app.getHttpServer())
           .post('/users/signin')
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ email: entity.email, password: 'wrong_password' })
           .expect(400, {
             error: 'Bad Request',
@@ -660,6 +697,7 @@ describe('UsersController e2e tests', () => {
 
         const res = await supertest(app.getHttpServer())
           .post('/users/signin')
+          .set('Authorization', `Bearer ${accessToken}`)
           .send({ email: entity.email, password: plainPassword })
           .expect(200)
 

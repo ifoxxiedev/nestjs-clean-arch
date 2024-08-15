@@ -11,6 +11,7 @@ import {
   HttpStatus,
   HttpCode,
   Put,
+  UseGuards,
 } from '@nestjs/common'
 import { UpdateUserDto } from './dtos/update-user.dto'
 import { SignInUseCase } from '../application/usercases/signin.usecase'
@@ -28,6 +29,7 @@ import { UserOutput } from '../application/dtos/user-output'
 import { UserPresenter } from './presenters/user.presenter'
 import { UserCollectionPresenter } from './presenters/user-collection.presenter'
 import { AuthService } from '@/auth/infrastructure/auth.service'
+import { AuthGuard } from '@/auth/infrastructure/auth.guard'
 
 @Controller('users')
 export class UsersController {
@@ -59,12 +61,14 @@ export class UsersController {
   }
 
   @Get()
+  @UseGuards(AuthGuard)
   async search(@Query() filters: ListUsersDto) {
     const output = await this.listUsersUseCase.execute(filters)
     return UsersController.listUsersToResponse(output)
   }
 
   @Get('/:id')
+  @UseGuards(AuthGuard)
   async findOne(@Param('id') id: string) {
     return UsersController.userToResponse(
       await this.getUserUseCase.execute({ id }),
@@ -86,6 +90,7 @@ export class UsersController {
   }
 
   @Put(':id')
+  @UseGuards(AuthGuard)
   async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
     return UsersController.userToResponse(
       await this.updateUserUseCase.execute({ id, ...updateUserDto }),
@@ -93,6 +98,7 @@ export class UsersController {
   }
 
   @Patch(':id')
+  @UseGuards(AuthGuard)
   async updatePassword(
     @Param('id') id: string,
     @Body() updatePasswordDto: UpdatePasswordDto,
@@ -103,6 +109,7 @@ export class UsersController {
   }
 
   @Delete('/:id')
+  @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('id') id: string) {
     await this.deleteUseCase.execute({ id })
