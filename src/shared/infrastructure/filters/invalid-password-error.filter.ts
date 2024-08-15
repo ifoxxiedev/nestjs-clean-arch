@@ -14,9 +14,9 @@ export class InvalidPasswordErrorFilter implements ExceptionFilter {
     const ctx = host.switchToHttp()
     const response = ctx.getResponse<FastifyReply>()
 
-    response.status(HttpStatus.NOT_ACCEPTABLE).send({
-      statusCode: HttpStatus.NOT_ACCEPTABLE,
-      error: 'Invalid Password',
+    response.status(HttpStatus.UNPROCESSABLE_ENTITY).send({
+      statusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+      error: 'Unprocessable Entity',
       message: exception.message,
     })
   }

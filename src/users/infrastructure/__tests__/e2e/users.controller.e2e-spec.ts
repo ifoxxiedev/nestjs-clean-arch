@@ -16,13 +16,14 @@ import { instanceToPlain } from 'class-transformer'
 import { applyGlobalConfig } from '@/global-config'
 import { UserEntity } from '@/users/domain/entities/user.entity'
 import { en } from '@faker-js/faker'
+import { HashProvider } from '@/shared/application/providers/hash-provider'
 
 describe('UsersController e2e tests', () => {
   let module: TestingModule
   let app: INestApplication
 
   let repository: UserRepository.RepositoryInterface
-  let signUpDto: SignUpDto
+  let hashProvider: HashProvider
 
   const prismaService = new PrismaClient()
 
@@ -42,6 +43,7 @@ describe('UsersController e2e tests', () => {
     await app.init()
 
     repository = app.get('UserRepository')
+    hashProvider = app.get('HashProvider')
   })
 
   afterAll(() => {
@@ -56,9 +58,10 @@ describe('UsersController e2e tests', () => {
 
   it('should be defined', async () => {
     expect(repository).toBeDefined()
+    expect(hashProvider).toBeDefined()
   })
 
-  describe.only('search', () => {
+  describe('search', () => {
     describe('GET /users/', () => {
       it('should return 422 status code when query params is invalid', async () => {
         const queryParams = new URLSearchParams()
@@ -118,7 +121,7 @@ describe('UsersController e2e tests', () => {
         })
       })
 
-      it.only('should return a list of users ordered by createdAt', async () => {
+      it('should return a list of users ordered by createdAt', async () => {
         const createdAt = new Date()
 
         const arrange = ['test', 'a', 'TEST', 'b', 'TeSt']
@@ -276,6 +279,128 @@ describe('UsersController e2e tests', () => {
             error: 'NotFound',
             message: `User not found using ID ${entity.id}`,
           })
+      })
+    })
+  })
+
+  describe.only('updatePassword', () => {
+    describe('PATCH /users/:id', () => {
+      it('should return an error with 422 when the request body is missing', async () => {
+        const entity = new UserEntity(UserDataBuilderWithId())
+        await repository.insert(entity)
+
+        const res = await supertest(app.getHttpServer())
+          .patch(`/users/${entity.id}`)
+          .send()
+          .expect(422)
+
+        expect(res.body).toStrictEqual({
+          message: [
+            'oldPassword should not be empty',
+            'oldPassword must be a string',
+            'password should not be empty',
+            'password must be a string',
+          ],
+          error: 'Unprocessable Entity',
+          statusCode: 422,
+        })
+      })
+
+      it('should return an error with 422 when the request body oldPassword is missing', async () => {
+        const entity = new UserEntity(UserDataBuilderWithId())
+        await repository.insert(entity)
+
+        const res = await supertest(app.getHttpServer())
+          .patch(`/users/${entity.id}`)
+          .send({ password: 'new password' })
+          .expect(422)
+
+        expect(res.body).toStrictEqual({
+          message: [
+            'oldPassword should not be empty',
+            'oldPassword must be a string',
+          ],
+          error: 'Unprocessable Entity',
+          statusCode: 422,
+        })
+      })
+
+      it('should return an error with 422 when the request body password is missing', async () => {
+        const entity = new UserEntity(UserDataBuilderWithId())
+        await repository.insert(entity)
+
+        const res = await supertest(app.getHttpServer())
+          .patch(`/users/${entity.id}`)
+          .send({ oldPassword: 'old password' })
+          .expect(422)
+
+        expect(res.body).toStrictEqual({
+          message: [
+            'password should not be empty',
+            'password must be a string',
+          ],
+          error: 'Unprocessable Entity',
+          statusCode: 422,
+        })
+      })
+
+      it('should return an error with 404 when user is not found', async () => {
+        const entity = new UserEntity(UserDataBuilderWithId())
+
+        await supertest(app.getHttpServer())
+          .patch(`/users/${entity.id}`)
+          .send({ password: 'password', oldPassword: 'old_password' })
+          .expect(404, {
+            statusCode: 404,
+            error: 'NotFound',
+            message: `User not found using ID ${entity.id}`,
+          })
+      })
+
+      it('should update password', async () => {
+        const plainPassword = 'password'
+        const hashPassword = await hashProvider.generateHash(plainPassword)
+
+        const entity = new UserEntity(
+          UserDataBuilderWithId({ password: hashPassword }),
+        )
+
+        await repository.insert(entity)
+
+        await supertest(app.getHttpServer())
+          .patch(`/users/${entity.id}`)
+          .send({ password: 'new_password', oldPassword: plainPassword })
+          .expect(200)
+
+        const user = await repository.findById(entity.id)
+        const match = await hashProvider.compareHash(
+          'new_password',
+          user.password,
+        )
+
+        expect(match).toBeTruthy()
+      })
+
+      it('should return an error when password is invalid', async () => {
+        const plainPassword = 'password'
+        const hashPassword = await hashProvider.generateHash(plainPassword)
+
+        const entity = new UserEntity(
+          UserDataBuilderWithId({ password: hashPassword }),
+        )
+
+        await repository.insert(entity)
+
+        const res = await supertest(app.getHttpServer())
+          .patch(`/users/${entity.id}`)
+          .send({ password: 'new_password', oldPassword: 'invalid_password' })
+          .expect(422)
+
+        expect(res.body).toStrictEqual({
+          error: 'Unprocessable Entity',
+          message: 'Invalid password',
+          statusCode: 422,
+        })
       })
     })
   })
