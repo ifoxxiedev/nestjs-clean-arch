@@ -58,7 +58,38 @@ describe('UsersController e2e tests', () => {
     expect(repository).toBeDefined()
   })
 
-  describe.only('findOne', () => {
+  describe('remove', () => {
+    describe('DELETE /users/:id', () => {
+      it('should return an error with 404 when user is not found', async () => {
+        const entity = new UserEntity(UserDataBuilderWithId())
+
+        await supertest(app.getHttpServer())
+          .delete(`/users/${entity.id}`)
+          .send({ name: entity.name })
+          .expect(404, {
+            statusCode: 404,
+            error: 'NotFound',
+            message: `User not found using ID ${entity.id}`,
+          })
+      })
+
+      it('should remove user', async () => {
+        const entity = new UserEntity(UserDataBuilderWithId())
+        await repository.insert(entity)
+
+        await supertest(app.getHttpServer())
+          .delete(`/users/${entity.id}`)
+          .send({ name: entity.name })
+          .expect(204)
+
+        await expect(() => repository.findById(entity.id)).rejects.toThrow(
+          `User not found using ID ${entity.id}`,
+        )
+      })
+    })
+  })
+
+  describe('findOne', () => {
     describe('GET /users/:id', () => {
       it('should return an error with 404 when user is not found', async () => {
         const entity = new UserEntity(UserDataBuilderWithId())
