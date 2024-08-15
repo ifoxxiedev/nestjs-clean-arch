@@ -4,7 +4,6 @@ import { PrismaClient } from '@prisma/client'
 import { EnvConfigModule } from '@/shared/infrastructure/env-config/env-config.module'
 import { DatabaseModule } from '@/shared/infrastructure/database/database.module'
 import { UserRepository } from '@/users/domain/repositories/user-repository.interface'
-import { SignUpDto } from '../../dtos/sign-up.dto'
 import { UsersModule } from '../../users.module'
 import supertest from 'supertest'
 import {
@@ -15,7 +14,6 @@ import { UsersController } from '../../users.controller'
 import { instanceToPlain } from 'class-transformer'
 import { applyGlobalConfig } from '@/global-config'
 import { UserEntity } from '@/users/domain/entities/user.entity'
-import { en } from '@faker-js/faker'
 import { HashProvider } from '@/shared/application/providers/hash-provider'
 
 describe('UsersController e2e tests', () => {
