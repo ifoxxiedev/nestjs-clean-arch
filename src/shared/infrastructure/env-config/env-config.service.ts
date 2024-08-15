@@ -15,4 +15,12 @@ export class EnvConfigService implements EnvConfig {
   getDatabaseUrl(): string {
     return String(this.configService.get('DATABASE_URL')).trim()
   }
+
+  getJwtSecret(): string {
+    return String(this.configService.get('JWT_SECRET')).trim()
+  }
+
+  getJwtExpiresInSeconds(): number {
+    return Number(this.configService.get('JWT_EXPIRES_IN'))
+  }
 }

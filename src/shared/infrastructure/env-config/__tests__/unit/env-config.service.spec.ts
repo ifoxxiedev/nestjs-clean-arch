@@ -32,4 +32,14 @@ describe('EnvConfigService unit tests', () => {
     const expectedEnv = 'test'
     expect(service.getNodeEnv()).toBe(expectedEnv)
   })
+
+  it('should return jwt secrets', () => {
+    const expectedEnv = 'mysecret'
+    expect(service.getJwtSecret()).toBe(expectedEnv)
+  })
+
+  it('should return jwt expires in seconds', () => {
+    const expectedEnv = 86400
+    expect(service.getJwtExpiresInSeconds()).toBe(expectedEnv)
+  })
 })

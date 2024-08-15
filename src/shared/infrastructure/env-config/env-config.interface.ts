@@ -10,4 +10,8 @@ export interface EnvConfig {
   getNodeEnv(): string
 
   getDatabaseUrl(): string
+
+  getJwtSecret(): string
+
+  getJwtExpiresInSeconds(): number
 }
