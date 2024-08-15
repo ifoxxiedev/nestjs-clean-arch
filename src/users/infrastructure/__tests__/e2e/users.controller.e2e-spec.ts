@@ -283,7 +283,7 @@ describe('UsersController e2e tests', () => {
     })
   })
 
-  describe.only('updatePassword', () => {
+  describe('updatePassword', () => {
     describe('PATCH /users/:id', () => {
       it('should return an error with 422 when the request body is missing', async () => {
         const entity = new UserEntity(UserDataBuilderWithId())
@@ -534,6 +534,141 @@ describe('UsersController e2e tests', () => {
         )
 
         expect(res.body.data).toStrictEqual(userSerializes)
+      })
+    })
+  })
+
+  describe('signIn', () => {
+    describe('POST /users/signin', () => {
+      it('should return an error with 422 when the request body is missing', async () => {
+        const res = await supertest(app.getHttpServer())
+          .post('/users/signin')
+          .send({})
+          .expect(422)
+
+        expect(res.body).toStrictEqual({
+          message: [
+            'email must be an email',
+            'email should not be empty',
+            'email must be a string',
+            'password should not be empty',
+            'password must be a string',
+          ],
+          error: 'Unprocessable Entity',
+          statusCode: 422,
+        })
+      })
+
+      it('should return an error with 422 when the request body is missing email field', async () => {
+        const { name, password } = UserDataBuilder()
+
+        const res = await supertest(app.getHttpServer())
+          .post('/users/signin')
+          .send({ email: undefined, password })
+          .expect(422)
+
+        expect(res.body).toStrictEqual({
+          message: [
+            'email must be an email',
+            'email should not be empty',
+            'email must be a string',
+          ],
+          error: 'Unprocessable Entity',
+          statusCode: 422,
+        })
+      })
+
+      it('should return an error with 422 when the request body is missing password field', async () => {
+        const { name, email } = UserDataBuilder()
+
+        const res = await supertest(app.getHttpServer())
+          .post('/users/signin')
+          .send({ email, password: undefined })
+          .expect(422)
+
+        expect(res.body).toStrictEqual({
+          message: [
+            'password should not be empty',
+            'password must be a string',
+          ],
+          error: 'Unprocessable Entity',
+          statusCode: 422,
+        })
+      })
+
+      it('should return an error with 422 when the request body have invalid props', async () => {
+        const { email, name, password } = UserDataBuilder()
+
+        const res = await supertest(app.getHttpServer())
+          .post('/users/signin')
+          .send({ email, name, password })
+          .expect(422)
+
+        expect(res.body).toStrictEqual({
+          message: ['property name should not exist'],
+          error: 'Unprocessable Entity',
+          statusCode: 422,
+        })
+      })
+
+      it('should return an error with 404 user not found', async () => {
+        const entity = new UserEntity(UserDataBuilderWithId())
+
+        await supertest(app.getHttpServer())
+          .post('/users/signin')
+          .send({
+            email: entity.email,
+            password: entity.password,
+          })
+          .expect(404)
+          .expect({
+            statusCode: 404,
+            error: 'NotFound',
+            message: `User not found using email ${entity.email}`,
+          })
+      })
+
+      it('should return an error when password does not found', async () => {
+        const plainPassword = 'password'
+        const hashPassword = await hashProvider.generateHash(plainPassword)
+
+        const entity = new UserEntity({
+          ...UserDataBuilder(),
+          password: hashPassword,
+        })
+
+        await repository.insert(entity)
+
+        const res = await supertest(app.getHttpServer())
+          .post('/users/signin')
+          .send({ email: entity.email, password: 'wrong_password' })
+          .expect(422, {
+            error: 'Unprocessable Entity',
+            message: 'Invalid credentials',
+            statusCode: 422,
+          })
+      })
+
+      it('should authenticate user', async () => {
+        const plainPassword = 'password'
+        const hashPassword = await hashProvider.generateHash(plainPassword)
+
+        const entity = new UserEntity({
+          ...UserDataBuilder(),
+          password: hashPassword,
+        })
+
+        await repository.insert(entity)
+
+        const res = await supertest(app.getHttpServer())
+          .post('/users/signin')
+          .send({ email: entity.email, password: plainPassword })
+          .expect(200)
+
+        expect(res.body.data).not.toBeDefined()
+        expect(Object.keys(res.body)).toStrictEqual(['accessToken'])
+        expect(res.body.accessToken).toBeDefined()
+        expect(typeof res.body.accessToken).toEqual('string')
       })
     })
   })

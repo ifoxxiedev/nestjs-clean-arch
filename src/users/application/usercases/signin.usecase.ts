@@ -1,11 +1,10 @@
 import { BadRequestError } from '../../../shared/application/errors/bad-request-error'
 import { UserRepository } from '@/users/domain/repositories/user-repository.interface'
-import { UserEntity } from '@/users/domain/entities/user.entity'
 import { HashProvider } from '@/shared/application/providers/hash-provider'
 import { UserOutput, UserOutputMapper } from '../dtos/user-output'
 import { UseCaseInterface } from '@/shared/application/usecases/use-case'
-import { InvalidPasswordError } from '@/shared/application/errors/invalid-password.error'
-import { InvalidCredentials } from '@/shared/application/errors/invalid-credentials.error'
+
+import { InvalidCredentialsError } from '@/shared/application/errors/invalid-credentials.error'
 
 export namespace SignInUseCase {
   export type Input = {
@@ -34,7 +33,7 @@ export namespace SignInUseCase {
       )
 
       if (!passwordsMatch) {
-        throw new InvalidCredentials()
+        throw new InvalidCredentialsError()
       }
 
       return UserOutputMapper.toOutput(user)

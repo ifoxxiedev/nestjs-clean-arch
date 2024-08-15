@@ -42,4 +42,18 @@ describe('WrapperDataInterceptor unit tests', () => {
       },
     })
   })
+
+  it("should'nt wrap when accessToken key is present", async () => {
+    const props = { accessToken: 'fake token' }
+
+    const obs$ = await interceptor.intercept({} as any, {
+      handle: () => of(props),
+    })
+
+    obs$.subscribe({
+      next: value => {
+        expect(value.accessToken).toBeDefined()
+      },
+    })
+  })
 })

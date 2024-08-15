@@ -14,7 +14,7 @@ export class WrapperDataInterceptor implements NestInterceptor {
   ): Observable<any> | Promise<Observable<any>> {
     return next.handle().pipe(
       map(data => {
-        return !data || 'meta' in data
+        return !data || 'meta' in data || 'accessToken' in data
           ? data
           : {
               data,

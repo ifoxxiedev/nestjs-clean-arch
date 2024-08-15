@@ -15,7 +15,7 @@ import { SignInUseCase } from '../../signin.usecase'
 import { NotFoundError } from '@/shared/domain/errors/not-found-error'
 import { UserEntity } from '@/users/domain/entities/user.entity'
 import { UserModelMapper } from '@/users/infrastructure/database/prisma/models/user-model.mapper'
-import { InvalidCredentials } from '@/shared/application/errors/invalid-credentials.error'
+import { InvalidCredentialsError } from '@/shared/application/errors/invalid-credentials.error'
 
 describe('SignInUseCase integration tests', () => {
   let module: TestingModule
@@ -105,7 +105,9 @@ describe('SignInUseCase integration tests', () => {
       password: 'invalid password',
     } as SignInUseCase.Input
 
-    await expect(sut.execute(input)).rejects.toThrow(new InvalidCredentials())
+    await expect(sut.execute(input)).rejects.toThrow(
+      new InvalidCredentialsError(),
+    )
   })
 
   it('should sign in a user', async () => {

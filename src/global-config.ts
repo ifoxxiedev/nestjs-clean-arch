@@ -14,6 +14,8 @@ import { ConflictErrorFilter } from './shared/infrastructure/filters/conflict-er
 import { NotFoundErrorFilter } from './shared/infrastructure/filters/not-found-error.filter'
 import { InvalidPasswordErrorFilter } from './shared/infrastructure/filters/invalid-password-error.filter'
 
+import { InvalidCredentialsErrorFilter } from './shared/infrastructure/filters/invalid-credentials-error.filter'
+
 export function applyGlobalConfig(app: INestApplication) {
   app.useGlobalPipes(
     new ValidationPipe({
@@ -33,5 +35,6 @@ export function applyGlobalConfig(app: INestApplication) {
     new ConflictErrorFilter(),
     new NotFoundErrorFilter(),
     new InvalidPasswordErrorFilter(),
+    new InvalidCredentialsErrorFilter(),
   )
 }

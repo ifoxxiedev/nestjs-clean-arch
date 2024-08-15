@@ -27,6 +27,7 @@ import { ListUsersDto } from './dtos/list-users.dto'
 import { UserOutput } from '../application/dtos/user-output'
 import { UserPresenter } from './presenters/user.presenter'
 import { UserCollectionPresenter } from './presenters/user-collection.presenter'
+import { AuthService } from '@/auth/infrastructure/auth.service'
 
 @Controller('users')
 export class UsersController {
@@ -44,6 +45,10 @@ export class UsersController {
   private signUpUseCase: SignUpUseCase.UseCase
   @Inject(DeleteUserUseCase.UseCase)
   private deleteUseCase: DeleteUserUseCase.UseCase
+
+  // Code smell :)
+  @Inject(AuthService)
+  private authService: AuthService
 
   static userToResponse(output: UserOutput) {
     return new UserPresenter(output)
@@ -76,9 +81,8 @@ export class UsersController {
   @Post('/signin')
   @HttpCode(HttpStatus.OK)
   async signIn(@Body() signInDto: SignInDto) {
-    return UsersController.userToResponse(
-      await this.signInUseCase.execute(signInDto),
-    )
+    const output = await this.signInUseCase.execute(signInDto)
+    return this.authService.generateJwt(output.id)
   }
 
   @Put(':id')

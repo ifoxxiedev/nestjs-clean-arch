@@ -14,6 +14,7 @@ import { GetUserUseCase } from '@/users/application/usercases/get-user.usecase'
 import { ListUsersUseCase } from '@/users/application/usercases/list-users.usecase'
 import { UserPresenter } from '../../presenters/user.presenter'
 import { UserCollectionPresenter } from '../../presenters/user-collection.presenter'
+import { access } from 'fs'
 
 describe('UsersController unit tests', () => {
   let sut: UsersController
@@ -51,7 +52,7 @@ describe('UsersController unit tests', () => {
   })
 
   it('should authenticate a user', async () => {
-    const output: SignInUseCase.Output = props
+    const output = { accessToken: 'token' }
 
     const input: SignInDto = {
       email: props.email,
@@ -62,11 +63,15 @@ describe('UsersController unit tests', () => {
       execute: jest.fn().mockResolvedValue(output),
     }
 
-    sut['signInUseCase'] = mockSignInUseCase as any
+    const mockAuthService = {
+      generateJwt: jest.fn().mockResolvedValue(output),
+    }
 
-    const user = await sut.signIn(input)
-    expect(user).toStrictEqual(new UserPresenter(props))
-    expect(mockSignInUseCase.execute).toHaveBeenLastCalledWith(input)
+    sut['signInUseCase'] = mockSignInUseCase as any
+    sut['authService'] = mockAuthService as any
+
+    const result = await sut.signIn(input)
+    expect(result).toStrictEqual(output)
   })
 
   it('should update a user', async () => {

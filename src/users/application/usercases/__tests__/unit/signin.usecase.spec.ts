@@ -1,5 +1,4 @@
 import { InMemoryUserRepository } from '@/users/infrastructure/database/in-memory/user-in-memory.repository'
-import { SignupUseCase } from '../../signup.usecase'
 import { BcryptjsHashProvider } from '@/users/infrastructure/providers/hash-provider/bcryptjs-hash-provider'
 import { HashProvider } from '@/shared/application/providers/hash-provider'
 import { UserRepository } from '@/users/domain/repositories/user-repository.interface'
@@ -10,7 +9,7 @@ import { ConflictError } from '@/shared/domain/errors/conflict-error'
 import { UseCaseInterface } from '@/shared/application/usecases/use-case'
 import { SignInUseCase } from '../../signin.usecase'
 import { NotFoundException } from '@nestjs/common'
-import { InvalidCredentials } from '@/shared/application/errors/invalid-credentials.error'
+import { InvalidCredentialsError } from '@/shared/application/errors/invalid-credentials.error'
 
 describe('SignIn UseCase unit tests', () => {
   let sut: UseCaseInterface<SignInUseCase.Input, SignInUseCase.Output>
@@ -67,7 +66,7 @@ describe('SignIn UseCase unit tests', () => {
 
     expect(() =>
       sut.execute({ email: entity.email, password: 'wrong-password' }),
-    ).rejects.toThrow(new InvalidCredentials())
+    ).rejects.toThrow(new InvalidCredentialsError())
 
     expect(spyFindByEmail).toHaveBeenCalled()
   })
