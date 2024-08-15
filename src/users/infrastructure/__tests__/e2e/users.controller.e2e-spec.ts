@@ -69,6 +69,21 @@ describe('UsersController e2e tests', () => {
 
   describe('search', () => {
     describe('GET /users/', () => {
+      it('should return 403 status code when authorization header is missing', async () => {
+        const queryParams = new URLSearchParams()
+        queryParams.append('foo', 'bar')
+
+        const res = await supertest(app.getHttpServer())
+          .get(`/users?${queryParams.toString()}`)
+          .expect(401)
+
+        expect(res.body).toStrictEqual({
+          message: 'Unauthorized',
+          error: 'Unauthorized',
+          statusCode: 401,
+        })
+      })
+
       it('should return 422 status code when query params is invalid', async () => {
         const queryParams = new URLSearchParams()
         queryParams.append('foo', 'bar')

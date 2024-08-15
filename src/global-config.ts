@@ -15,6 +15,7 @@ import { NotFoundErrorFilter } from './shared/infrastructure/filters/not-found-e
 import { InvalidPasswordErrorFilter } from './shared/infrastructure/filters/invalid-password-error.filter'
 
 import { InvalidCredentialsErrorFilter } from './shared/infrastructure/filters/invalid-credentials-error.filter'
+import { UnauthorizedExceptionFilter } from './shared/infrastructure/filters/unauthorized-exception.filter'
 
 export function applyGlobalConfig(app: INestApplication) {
   app.useGlobalPipes(
@@ -36,5 +37,6 @@ export function applyGlobalConfig(app: INestApplication) {
     new NotFoundErrorFilter(),
     new InvalidPasswordErrorFilter(),
     new InvalidCredentialsErrorFilter(),
+    new UnauthorizedExceptionFilter(),
   )
 }

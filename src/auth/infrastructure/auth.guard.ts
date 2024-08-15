@@ -13,7 +13,7 @@ export class AuthGuard implements CanActivate {
 
   private extractTokenDromHeader(request: FastifyRequest): string {
     const authorization = request.headers.authorization
-    const [type, token] = authorization.split(' ')
+    const [type, token] = authorization?.split(' ') || []
 
     return type === 'Bearer' ? token : undefined
   }
