@@ -58,6 +58,114 @@ describe('UsersController e2e tests', () => {
     expect(repository).toBeDefined()
   })
 
+  describe.only('search', () => {
+    describe('GET /users/', () => {
+      it('should return 422 status code when query params is invalid', async () => {
+        const queryParams = new URLSearchParams()
+        queryParams.append('foo', 'bar')
+
+        const res = await supertest(app.getHttpServer())
+          .get(`/users?${queryParams.toString()}`)
+          .expect(422)
+
+        expect(res.body).toStrictEqual({
+          message: ['property foo should not exist'],
+          error: 'Unprocessable Entity',
+          statusCode: 422,
+        })
+      })
+
+      it('should return a list of users ordered by createdAt', async () => {
+        const createdAt = new Date()
+
+        const users: UserEntity[] = Array.from({ length: 3 }, (_, index) => {
+          return new UserEntity({
+            ...UserDataBuilderWithId(),
+            createdAt: new Date(createdAt.getTime() + index),
+            email: `a${index}@a.com`,
+          })
+        })
+
+        await prismaService.user.createMany({
+          data: users.map(user => user.toJSON()),
+        })
+
+        const queryParams = new URLSearchParams()
+        queryParams.append('sort', 'createdAt')
+        queryParams.append('sortDir', 'desc')
+        queryParams.append('page', '1')
+        queryParams.append('perPage', '15')
+
+        const res = await supertest(app.getHttpServer())
+          .get(`/users?${queryParams.toString()}`)
+          .expect(200)
+
+        expect(res.body.data).toHaveLength(3)
+
+        expect(res.body.data).toStrictEqual(
+          users
+            .reverse()
+            .map(user =>
+              instanceToPlain(UsersController.userToResponse(user.toJSON())),
+            ),
+        )
+
+        expect(res.body.meta).toStrictEqual({
+          currentPage: 1,
+          perPage: 15,
+          lastPage: 1,
+          total: 3,
+        })
+      })
+
+      it.only('should return a list of users ordered by createdAt', async () => {
+        const createdAt = new Date()
+
+        const arrange = ['test', 'a', 'TEST', 'b', 'TeSt']
+
+        const users: UserEntity[] = arrange.map((name, index) => {
+          return new UserEntity({
+            ...UserDataBuilderWithId(),
+            createdAt: new Date(createdAt.getTime() + index),
+            name,
+            email: `${name}@email.com`,
+          })
+        })
+
+        await prismaService.user.createMany({
+          data: users.map(user => user.toJSON()),
+        })
+
+        const queryParams = new URLSearchParams()
+        queryParams.append('sort', 'name')
+        queryParams.append('sortDir', 'asc')
+        queryParams.append('page', '1')
+        queryParams.append('perPage', '15')
+
+        const res = await supertest(app.getHttpServer())
+          .get(`/users?${queryParams.toString()}`)
+          .expect(200)
+
+        expect(res.body.data).toHaveLength(arrange.length)
+
+        expect(res.body.data).toStrictEqual([
+          instanceToPlain(UsersController.userToResponse(users[1].toJSON())),
+          instanceToPlain(UsersController.userToResponse(users[3].toJSON())),
+          instanceToPlain(UsersController.userToResponse(users[0].toJSON())),
+          instanceToPlain(UsersController.userToResponse(users[4].toJSON())),
+          instanceToPlain(UsersController.userToResponse(users[2].toJSON())),
+        ])
+
+        expect(res.body.meta).toStrictEqual({
+          currentPage: 1,
+          perPage: 15,
+          lastPage: 1,
+          total: 5,
+        })
+      })
+    })
+  })
+
   describe('remove', () => {
     describe('DELETE /users/:id', () => {
       it('should return an error with 404 when user is not found', async () => {
