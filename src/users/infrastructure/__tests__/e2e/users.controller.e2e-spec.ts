@@ -64,7 +64,7 @@ describe('UsersController e2e tests', () => {
         const entity = new UserEntity(UserDataBuilderWithId())
 
         await supertest(app.getHttpServer())
-          .put(`/users/${entity.id}`)
+          .get(`/users/${entity.id}`)
           .send({ name: entity.name })
           .expect(404, {
             statusCode: 404,
@@ -78,13 +78,12 @@ describe('UsersController e2e tests', () => {
         await repository.insert(entity)
 
         const res = await supertest(app.getHttpServer())
-          .put(`/users/${entity.id}`)
+          .get(`/users/${entity.id}`)
           .send({ name: entity.name })
           .expect(200)
 
-        const user = await repository.findById(res.body.data.id)
         const userSerializes = instanceToPlain(
-          UsersController.userToResponse(user.toJSON()),
+          UsersController.userToResponse(entity.toJSON()),
         )
 
         expect(res.body.data).toStrictEqual(userSerializes)
