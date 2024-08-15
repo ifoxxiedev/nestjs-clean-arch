@@ -640,10 +640,10 @@ describe('UsersController e2e tests', () => {
         const res = await supertest(app.getHttpServer())
           .post('/users/signin')
           .send({ email: entity.email, password: 'wrong_password' })
-          .expect(422, {
-            error: 'Unprocessable Entity',
+          .expect(400, {
+            error: 'Bad Request',
             message: 'Invalid credentials',
-            statusCode: 422,
+            statusCode: 400,
           })
       })
 

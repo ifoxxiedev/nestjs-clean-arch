@@ -14,9 +14,9 @@ export class InvalidCredentialsErrorFilter implements ExceptionFilter {
     const ctx = host.switchToHttp()
     const response = ctx.getResponse<FastifyReply>()
 
-    response.status(HttpStatus.UNPROCESSABLE_ENTITY).send({
-      statusCode: HttpStatus.UNPROCESSABLE_ENTITY,
-      error: 'Unprocessable Entity',
+    response.status(HttpStatus.BAD_REQUEST).send({
+      statusCode: HttpStatus.BAD_REQUEST,
+      error: 'Bad Request',
       message: exception.message,
     })
   }
