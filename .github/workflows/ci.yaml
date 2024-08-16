@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+
+jobs:
+  ci:
+    name: Get, Build and Test Application
+    runs-on: ubuntu-latest
+    steps:
+      
+      - name: Checkout Application
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install # Install all dependencies
+
+      - name: Run tests
+        run: npm test:unit --coverage
+        env:
+          CI: true
+          NODE_ENV: test
+          PORT: 3000
+          DATABASE_URL: fake_url
+          JWT_SECRET: mysecret
+          JWT_EXPIRES_IN: 86400
