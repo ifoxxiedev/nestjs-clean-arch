@@ -96,11 +96,11 @@ describe('UserPrismaRepository integration tests', () => {
       const createdAt = new Date()
 
       const entities = Array.from({ length: 16 }, (_, index) => {
-        createdAt.setSeconds(createdAt.getSeconds() + 1)
         return new UserEntity({
           ...UserDataBuilderWithId(),
           name: `user ${index}`,
           email: `user-${index}@email.com`,
+          createdAt: new Date(createdAt.getTime() + index),
         })
       })
 

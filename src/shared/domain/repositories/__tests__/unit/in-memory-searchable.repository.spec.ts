@@ -207,10 +207,10 @@ describe('InMemorySearchableRepository unit tests', () => {
       const result = await sut.search(new SearchParams())
 
       expect(result).toBeInstanceOf(SearchResult)
-      expect(result.items).toHaveLength(1)
+      expect(result.items).toHaveLength(15)
       expect(result.total).toEqual(16)
       expect(result.currentPage).toEqual(1)
-      expect(result.perPage).toEqual(1)
+      expect(result.perPage).toEqual(15)
       expect(result.sort).toEqual(null)
       expect(result.filter).toEqual(null)
       expect(result.sortDir).toEqual(null)

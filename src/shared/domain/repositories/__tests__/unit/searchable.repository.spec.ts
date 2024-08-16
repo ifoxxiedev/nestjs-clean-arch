@@ -32,8 +32,8 @@ describe('SearchableRepository unit tests', () => {
 
     it('perPage prop', () => {
       const params = [
-        { perPage: null, expected: 1 },
-        { perPage: undefined, expected: 1 },
+        { perPage: null, expected: 15 },
+        { perPage: undefined, expected: 15 },
         { perPage: '', expected: 1 },
         { perPage: 'test', expected: 1 },
         { perPage: 0, expected: 1 },
