@@ -22,7 +22,7 @@ jobs:
         run: yarn install # Install all dependencies
 
       - name: Run tests
-        run: npm test:unit --coverage
+        run: yarn test:unit --coverage
         env:
           CI: true
           NODE_ENV: test
