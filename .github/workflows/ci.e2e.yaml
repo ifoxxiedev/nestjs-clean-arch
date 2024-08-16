@@ -1,4 +1,4 @@
-name: "[CI Integration]"
+name: "[CI e2e]"
 
 on:
   # pull_request:
@@ -6,7 +6,7 @@ on:
 
 jobs:
   int:
-    name: Run Integration Tests
+    name: Run e2e Tests
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -37,16 +37,6 @@ jobs:
         run: |
           npx prisma migrate deploy --schema ./src/shared/infrastructure/database/prisma/schema.prisma
           npx prisma generate --schema ./src/shared/infrastructure/database/prisma/schema.prisma
-
-      - name: Run tests integration
-        run: |
-          yarn test:int --coverage
-        env:
-          CI: true
-          NODE_ENV: test
-          PORT: 3000
-          JWT_SECRET: mysecret
-          JWT_EXPIRES_IN: 86400
 
       - name: Run tests e2e
         run: |
