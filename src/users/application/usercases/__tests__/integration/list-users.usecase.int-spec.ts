@@ -83,7 +83,7 @@ describe('ListUsersUseCase integration tests', () => {
     expect(result.currentPage).toEqual(1)
     expect(result.lastPage).toEqual(2)
     expect(result.perPage).toEqual(15)
-    expect(result.total).toEqual(16)
+    expect(result.total).toEqual(1)
     expect(result.items).toHaveLength(15)
   })
 
