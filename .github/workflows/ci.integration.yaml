@@ -16,7 +16,7 @@ jobs:
         env:
           POSTGRESQL_USERNAME: postgres
           POSTGRESQL_PASSWORD: docker
-          POSTGRESQL_DB: projectdb
+          POSTGRESQL_DATABASE: projectdb
     env:
       DATABASE_URL: postgresql://postgres:docker@localhost:5432/projectdb?schema=public"
     steps:
