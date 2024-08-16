@@ -35,6 +35,7 @@ jobs:
 
       - name: Populate Database
         run: |
+          npx prisma migrate deploy --schema ./src/shared/infrastructure/database/prisma/schema.prisma
           npx prisma generate --schema ./src/shared/infrastructure/database/prisma/schema.prisma
 
       - name: Run tests integration
@@ -47,7 +48,7 @@ jobs:
           JWT_SECRET: mysecret
           JWT_EXPIRES_IN: 86400
 
-      - name: Run tests integration
+      - name: Run tests e2e
         run: |
           yarn test:e2e --coverage
         env:
